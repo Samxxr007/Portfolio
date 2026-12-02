@@ -20,6 +20,7 @@ gsap.registerPlugin(ScrollTrigger);
 
 export default function App() {
   const [isLoading, setIsLoading] = useState(true);
+  const [story, setStory] = useState(null);
   const reducedMotion = useReducedMotion();
 
   const handleLoadingComplete = useCallback(() => setIsLoading(false), []);
@@ -30,10 +31,7 @@ export default function App() {
   }, [isLoading]);
 
   useEffect(() => {
-    if (isLoading || reducedMotion) return undefined;
-
-    const story = document.querySelector(".portfolio-story");
-    if (!story) return undefined;
+    if (!story || reducedMotion) return undefined;
 
     const media = gsap.matchMedia();
     media.add({ desktop: "(min-width: 768px)", mobile: "(max-width: 767px)" }, ({ conditions }) => {
@@ -88,7 +86,7 @@ export default function App() {
       cancelAnimationFrame(refreshFrame);
       media.revert();
     };
-  }, [isLoading, reducedMotion]);
+  }, [story, reducedMotion]);
 
   return (
     <ThemeProvider>
@@ -106,7 +104,7 @@ export default function App() {
             >
               <DynamicBackground />
               <Navbar />
-              <main className="portfolio-story flex flex-col items-center w-full">
+              <main ref={setStory} className="portfolio-story flex flex-col items-center w-full">
                 <Hero />
                 <div className="story-divider" aria-hidden="true">
                   <span>THE PRACTICE</span><span className="story-divider__line" /><span>SCROLL TO DISCOVER ↓</span>
