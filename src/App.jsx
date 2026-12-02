@@ -1,63 +1,117 @@
-import { useEffect, useRef, useState } from "react";
+import { useState, useEffect, useCallback } from "react";
+import { motion as Motion, AnimatePresence } from "framer-motion";
+import Navbar from "./components/Navbar";
 import Hero from "./components/Hero";
+import About from "./components/About";
+import TechStack from "./components/TechStack";
+import Experience from "./components/Experience";
 import Projects from "./components/Projects";
-import Studio from "./components/Studio";
+import Certificates from "./components/Certificates";
 import Contact from "./components/Contact";
-import "./studio.css";
+import Preloader from "./components/Preloader";
+import DynamicBackground from "./components/DynamicBackground";
+import { ThemeProvider } from "./context/ThemeContext";
+import ClickSpark from "./components/ClickSpark";
+import { useReducedMotion } from "./hooks/useReducedMotion";
 
-const links = [["projects","Instruments"],["archive","Archive"],["about","Studio"],["certificates","Proofs"],["contact","Contact"]];
 
 export default function App() {
-  const [motion,setMotion] = useState(() => !window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-  const [active,setActive] = useState("projects");
-  const root = useRef(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const reducedMotion = useReducedMotion();
+
+  const handleLoadingComplete = useCallback(() => setIsLoading(false), []);
+
   useEffect(() => {
-    const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const change = () => setMotion(!preference.matches);
-    preference.addEventListener("change",change);
-    const observer = new IntersectionObserver(entries => {
-      for (const entry of entries) if (entry.isIntersecting) setActive(entry.target.id);
-    },{rootMargin:"-12% 0px -60% 0px"});
-    links.forEach(([id])=>observer.observe(document.getElementById(id)));
-    return () => {preference.removeEventListener("change",change);observer.disconnect();};
-  },[]);
+    document.body.style.overflow = isLoading ? "hidden" : "";
+    return () => { document.body.style.overflow = ""; };
+  }, [isLoading]);
+
   useEffect(() => {
-    const el = root.current;
-    const progress = () => el.style.setProperty("--progress", String(window.scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight)));
-    progress(); window.addEventListener("scroll",progress,{passive:true});
-    return () => window.removeEventListener("scroll",progress);
-  },[]);
-  useEffect(() => {
-    if (!motion) return;
-    const animations = [];
-    const reveal = new IntersectionObserver(entries => {
-      for (const entry of entries) {
-        if (!entry.isIntersecting) continue;
-        animations.push(entry.target.animate([
-          { transform: "translateY(14px) rotate(-1deg)", opacity: 0.48 },
-          { transform: "none", opacity: 1 }
-        ], { duration: 430, easing: "cubic-bezier(.2,.7,.2,1)" }));
-        reveal.unobserve(entry.target);
-      }
-    }, {threshold:0.25});
-    root.current.querySelectorAll(".section-heading h2,.portrait,.filters,.timeline>h3,.channels").forEach(el=>reveal.observe(el));
-    return () => {reveal.disconnect();animations.forEach(a=>a.cancel());};
-  },[motion]);
-  function reactToPointer(event) {
-    if (!motion || event.pointerType !== "mouse") return;
-    const panel = event.target.closest(".studio-grid,.scope,.proof,.archive-row,.paper");
-    if (!panel) return;
-    const rect = panel.getBoundingClientRect();
-    panel.style.setProperty("--mx",String((event.clientX-rect.left)/rect.width-.5));
-    panel.style.setProperty("--my",String((event.clientY-rect.top)/rect.height-.5));
-  }
-  return <div className="broadcast" id="home" ref={root} data-motion={motion} onPointerMove={reactToPointer}>
-    <a className="skip" href="#projects">Skip to instruments</a>
-    <header className="mast"><a className="brand" href="#home"><b aria-hidden="true">∿</b> Sameer Ahmed G</a>
-      <nav aria-label="Portfolio">{links.map(([id,label])=><a href={"#"+id} aria-current={active===id?"location":undefined} key={id}>{label}</a>)}</nav>
-      <button className="transport" aria-label="Enable site motion" aria-pressed={motion} onClick={()=>setMotion(m=>!m)}>{motion?"Ⅱ Pause motion":"▷ Play motion"}</button>
-    </header>
-    <main><Hero motion={motion}/><Projects/><Studio/><Contact/></main>
-    <footer><a href="/Sameer_Ahmed_G_Resume.pdf">Download résumé ↗</a><a href="#home">Back to top ↑</a></footer>
-  </div>;
+    if (isLoading) return undefined;
+
+    const sections = Array.from(document.querySelectorAll(
+      ".portfolio-story > #home, .portfolio-story > .story-chapter"
+    ));
+    if (!sections.length) return undefined;
+
+    // Every chapter gets a one-shot entrance when it actually reaches the viewport.
+    // Nothing is hidden before the observer fires, so direct hash links stay readable.
+    if (reducedMotion || !("IntersectionObserver" in window)) {
+      sections.forEach((section) => section.classList.add("chapter-motion-live"));
+      return undefined;
+    }
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add("chapter-motion-live");
+        observer.unobserve(entry.target);
+      });
+    }, { threshold: 0.01, rootMargin: "0px 0px 0px 0px" });
+
+    sections.forEach((section) => {
+      section.classList.remove("chapter-motion-live");
+      section.classList.add("chapter-motion-ready");
+      observer.observe(section);
+    });
+
+    const revealVisibleSections = () => {
+      sections.forEach((section) => {
+        const rect = section.getBoundingClientRect();
+        if (rect.bottom > 0 && rect.top < window.innerHeight) {
+          section.classList.add("chapter-motion-live");
+          observer.unobserve(section);
+        }
+      });
+    };
+    const frame = window.requestAnimationFrame(revealVisibleSections);
+
+    return () => {
+      window.cancelAnimationFrame(frame);
+      observer.disconnect();
+      sections.forEach((section) => {
+        section.classList.remove("chapter-motion-ready", "chapter-motion-live");
+      });
+    };
+  }, [isLoading, reducedMotion]);
+
+  return (
+    <ThemeProvider>
+      <ClickSpark sparkColor="#FF4F2B" sparkSize={10} sparkRadius={16} sparkCount={7} duration={380} easing="ease-out">
+        <AnimatePresence mode="wait">
+          {isLoading ? (
+            <Preloader key="preloader" onComplete={handleLoadingComplete} />
+          ) : (
+            <Motion.div
+              key="content"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.65, ease: [0.76, 0, 0.24, 1] }}
+              className="min-h-screen text-[#151515] bg-[#F5F1E8] font-sans selection:bg-[#FF4F2B]/20 selection:text-[#151515]"
+            >
+              <DynamicBackground />
+              <Navbar />
+              <main className="portfolio-story flex flex-col items-center w-full">
+                <Hero />
+                <div className="story-divider" aria-hidden="true">
+                  <span>THE PRACTICE</span><span className="story-divider__line" /><span>SCROLL TO DISCOVER ↓</span>
+                </div>
+                <About />
+                <TechStack />
+                <Experience />
+                <Projects />
+                <Certificates />
+                <Contact />
+              </main>
+              <footer className="story-footer">
+                <a href="#home" className="story-footer__brand">SAMEER AHMED G<span>.</span></a>
+                <span>DESIGNED WITH INTENTION · CHENNAI, INDIA</span>
+                <a href="#home" className="story-footer__top">BACK TO TOP ↑</a>
+              </footer>
+            </Motion.div>
+          )}
+        </AnimatePresence>
+      </ClickSpark>
+    </ThemeProvider>
+  );
 }

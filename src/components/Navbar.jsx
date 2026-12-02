@@ -4,11 +4,10 @@ import { Menu, X } from "lucide-react";
 import ResumeModal from "./ResumeModal";
 
 const links = [
-    { name: "Projects", href: "#projects" },
     { name: "About", href: "#about" },
     { name: "Tech Stack", href: "#skills" },
     { name: "Experience", href: "#experience" },
-  
+    { name: "Projects", href: "#projects" },
     { name: "Certificates", href: "#certificates" },
     { name: "Contact", href: "#contact" },
 ];
@@ -45,7 +44,7 @@ export default function Navbar() {
                 className={`fixed top-0 left-0 right-0 z-40 transition-all duration-300 ${scrolled ? "nav-scrolled" : ""} ${
                     scrolled
                         ? "bg-[#F5F1E8]/95 backdrop-blur-md border-b border-[#D8D4CC]/80 shadow-[0_2px_12px_rgba(21,21,21,0.03)]"
-                        : "bg-[#F5F1E8]"
+                        : "bg-transparent"
                 }`}
             >
                 {/* Scroll Progress Bar in Signal Orange */}
@@ -64,7 +63,7 @@ export default function Navbar() {
                     </a>
 
                     {/* Desktop Navigation Links (Right) */}
-                    <nav className="hidden lg:flex items-center gap-8 lg:gap-10">
+                    <nav className="hidden md:flex items-center gap-8 lg:gap-10">
                         {links.map((link) => (
                             <a
                                 key={link.name}
@@ -84,11 +83,11 @@ export default function Navbar() {
                     </nav>
 
                     {/* Mobile Hamburger Button */}
-                    <div className="flex items-center lg:hidden">
+                    <div className="flex items-center md:hidden">
                         <button
                             className="p-2 text-[#151515] hover:text-[#FF4F2B] focus:outline-none"
                             onClick={() => setIsOpen(!isOpen)}
-                            aria-expanded={isOpen} aria-label="Toggle Navigation Menu"
+                            aria-label="Toggle Navigation Menu"
                         >
                             {isOpen ? <X size={24} /> : <Menu size={24} />}
                         </button>
@@ -102,7 +101,7 @@ export default function Navbar() {
                             initial={{ opacity: 0, y: -10 }}
                             animate={{ opacity: 1, y: 0 }}
                             exit={{ opacity: 0, y: -10 }}
-                            className="absolute top-20 left-0 right-0 bg-[#F5F1E8] border-b border-[#D8D4CC] flex flex-col items-center py-8 gap-5 lg:hidden shadow-lg z-40"
+                            className="absolute top-20 left-0 right-0 bg-[#F5F1E8] border-b border-[#D8D4CC] flex flex-col items-center py-8 gap-5 md:hidden shadow-lg z-40"
                         >
                             {links.map((link) => (
                                 <a
