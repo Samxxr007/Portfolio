@@ -1,133 +1,14 @@
 import { useState } from "react";
-import { AnimatePresence, motion as Motion } from "framer-motion";
-import { ArrowDownRight, ArrowUpRight, ChevronDown, ChevronUp, Github, ScanEye } from "lucide-react";
-import ProjectSpecsModal from "./ProjectSpecsModal";
 import { projects, categories } from "../data/projects";
+const archive = projects.filter(p => !p.featured);
 
 export default function Projects() {
-    const [activeTab, setActiveTab] = useState("All");
-    const [selectedProject, setSelectedProject] = useState(null);
-    const [isArchiveOpen, setIsArchiveOpen] = useState(false);
-
-    const featuredProjects = projects.filter((project) => project.featured);
-    const archiveProjects = projects.filter((project) => !project.featured);
-    const filteredProjects = activeTab === "All"
-        ? archiveProjects
-        : archiveProjects.filter((project) => project.category === activeTab);
-
-    return (
-        <section id="projects" className="story-chapter story-chapter--projects">
-            <div className="chapter-shell projects-shell">
-                <div className="projects-heading chapter-head">
-                    <div>
-                        <p className="chapter-kicker">PROJECT INDEX</p>
-                        <h2 className="chapter-heading">Selected <em>work.</em></h2>
-                    </div>
-                    <div className="projects-heading-side">
-                        <span className="projects-count">{String(featuredProjects.length).padStart(2, "0")}</span>
-                        <p className="chapter-intro">Recent builds in embedded control, product analytics, procurement, and flight simulation.</p>
-                    </div>
-                </div>
-
-                <div className="project-feature-list">
-                    {featuredProjects.map((project, index) => (
-                        <article className="project-feature-row chapter-row" key={project.id}>
-                            <div className="project-feature-index">
-                                <span>0{index + 1}</span>
-                                <span className="project-feature-index-line" />
-                            </div>
-                            <div className="project-feature-body">
-                                <div className="project-feature-meta">
-                                    <span>{project.category}</span>
-                                    <span>{project.status}</span>
-                                </div>
-                                <h3>{project.title}<span className="project-period">.</span></h3>
-                                <p className="project-feature-description">{project.description}</p>
-                                <div className="project-feature-tags">
-                                    {project.tags.slice(0, 5).map((tag) => <span key={tag}>{tag}</span>)}
-                                </div>
-                            </div>
-                            <div className="project-feature-side">
-                                <span className="project-feature-metric">{project.metric}</span>
-                                <button className="project-detail-link" type="button" onClick={() => setSelectedProject(project)}>
-                                    <ScanEye size={15} aria-hidden="true" /> Technical notes
-                                </button>
-                                <div className="project-feature-links">
-                                    {project.github && (
-                                        <a href={project.github} target="_blank" rel="noopener noreferrer" aria-label={`${project.title} source code`}>
-                                            <Github size={16} aria-hidden="true" /> Source
-                                        </a>
-                                    )}
-                                    {project.deploy && (
-                                        <a href={project.deploy} target="_blank" rel="noopener noreferrer">
-                                            {project.deployLabel || "Live build"} <ArrowUpRight size={15} aria-hidden="true" />
-                                        </a>
-                                    )}
-                                </div>
-                            </div>
-                        </article>
-                    ))}
-                </div>
-
-                <div className="project-archive">
-                    <div className="project-archive-intro">
-                        <div>
-                            <span className="chapter-label">THE EXTENDED INDEX</span>
-                            <h3>Earlier projects</h3>
-                        </div>
-                        <button className="project-archive-toggle" type="button" onClick={() => setIsArchiveOpen(!isArchiveOpen)} aria-expanded={isArchiveOpen}>
-                            {isArchiveOpen ? "Close archive" : `Open archive · ${archiveProjects.length}`}
-                            {isArchiveOpen ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
-                        </button>
-                    </div>
-
-                    <AnimatePresence initial={false}>
-                        {isArchiveOpen && (
-                            <Motion.div
-                                className="project-archive-content"
-                                initial={{ height: 0, opacity: 0 }}
-                                animate={{ height: "auto", opacity: 1 }}
-                                exit={{ height: 0, opacity: 0 }}
-                                transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
-                            >
-                                <div className="project-archive-filters" aria-label="Filter projects by category">
-                                    {categories.map((category) => (
-                                        <button
-                                            key={category}
-                                            className={activeTab === category ? "is-active" : ""}
-                                            type="button"
-                                            onClick={() => setActiveTab(category)}
-                                        >
-                                            {category}
-                                            <span>{category === "All" ? archiveProjects.length : archiveProjects.filter((project) => project.category === category).length}</span>
-                                        </button>
-                                    ))}
-                                </div>
-                                <div className="project-archive-list">
-                                    {filteredProjects.map((project, index) => (
-                                        <button className="project-archive-row" key={project.id || project.title} type="button" onClick={() => setSelectedProject(project)}>
-                                            <span>{String(index + 1).padStart(2, "0")}</span>
-                                            <span className="project-archive-title">{project.title}</span>
-                                            <span className="project-archive-category">{project.category}</span>
-                                            <span className="project-archive-metric">{project.metric}</span>
-                                            <ArrowUpRight size={16} aria-hidden="true" />
-                                        </button>
-                                    ))}
-                                </div>
-                            </Motion.div>
-                        )}
-                    </AnimatePresence>
-                </div>
-
-                <div className="projects-endline">
-                    <span>END OF INDEX</span>
-                    <a href="#contact">Have a problem to solve? <ArrowDownRight size={15} aria-hidden="true" /></a>
-                </div>
-            </div>
-
-            {selectedProject && (
-                <ProjectSpecsModal project={selectedProject} isOpen={!!selectedProject} onClose={() => setSelectedProject(null)} />
-            )}
-        </section>
-    );
+  const [category, setCategory] = useState("All");
+  const [query, setQuery] = useState("");
+  const filtered = archive.filter(p => (category === "All" || category === p.category) && [p.title,...p.tags].join(" ").toLowerCase().includes(query.toLowerCase().trim()));
+  return <section className="archive zone" id="archive"><div className="section-heading"><span className="micro">Project archive</span><h2>Back catalogue<span>.</span></h2></div>
+    <div className="filters"><label>Search projects<input type="search" value={query} placeholder="Name or technology" onChange={e=>setQuery(e.target.value)} /></label><div className="chooser">{categories.map(c=><button key={c} aria-pressed={category===c} onClick={()=>setCategory(c)}>{c}</button>)}</div></div>
+    <p className="micro" aria-live="polite">{filtered.length} projects</p>
+    {filtered.map(p=><details className="archive-row" key={p.id || p.title}><summary>{p.title}<span>＋</span></summary><div><p>{p.description}</p><small>{p.tags.join(" / ")}</small><p>{p.architecture}</p>{p.highlights && <ul>{p.highlights.map(h=><li key={h}>{h}</li>)}</ul>}<div className="actions"><a href={p.github}>Source ↗</a>{p.deploy && <a href={p.deploy}>Live build ↗</a>}</div></div></details>)}
+  </section>;
 }

@@ -1,44 +1,28 @@
 import { useState } from "react";
+import Instrument from "./Instrument";
+import { projects } from "../data/projects";
+const works = projects.filter(p => p.featured);
+const models = ["Voice waveform", "Feedback strands", "Approval stack", "Turbine study"];
+const colors = ["#ff7852", "#66e6c8", "#cea2ff", "#8dd6ff"];
 
-function RelayBoard({ active }) {
-  return (
-    <div className="bench-stage" aria-hidden="true">
-      <div className="relay-board">
-        <div className="board-traces" />
-        <i className="board-hole h1" /><i className="board-hole h2" />
-        <i className="board-hole h3" /><i className="board-hole h4" />
-        <div className="board-header" />
-        <div className="board-chip"><small>ESPRESSIF</small><b>ESP32</b><i /></div>
-        <div className="board-coil"><small>SWITCH MODULE</small><b>RELAY</b><span>CH—01</span></div>
-        <div className="board-terminals"><i /><i /><i /></div>
-        <div className="board-led" data-active={active} />
-        <div className="board-sign">VOXRELAY / SAG</div>
+export default function Hero({ motion }) {
+  const [mode, setMode] = useState(0);
+  const [turn, setTurn] = useState(0);
+  const work = works[mode];
+  return <section id="projects" className="instrument" style={{"--signal": colors[mode]}}>
+    <div className="console-top"><span>Sameer Ahmed G / software engineer</span><span>Chennai, IN</span></div>
+    <div className="stage">
+      <div className="legend" key={work.id}>
+        <span className="micro"><i className="pilot" /> Selected instrument / 0{mode + 1}</span>
+        <h1>{work.title}<span>.</span></h1>
+        <p>{work.description}</p>
+        <div className="actions"><a href={work.github}>Explore source ↗</a>{work.deploy && <a href={work.deploy}>Android release ↗</a>}</div>
       </div>
+      <figure className="scope"><Instrument mode={mode} turn={turn} motion={motion} />
+        <figcaption><span>{models[mode]}</span><button onClick={() => setTurn(t => t + 1)}>Rotate ↻</button></figcaption>
+      </figure>
     </div>
-  );
-}
-
-export default function Hero() {
-  const [active, setActive] = useState(false);
-  return (
-    <section className="bench" id="home" aria-labelledby="bench-title">
-      <div className="bench-inner">
-        <div className="bench-copy">
-          <p className="bench-label">Software engineer · Chennai, India</p>
-          <h1 id="bench-title">Sameer<br />Ahmed G<span>.</span></h1>
-          <p className="bench-bio">I build mobile apps and the systems behind them. At Truck Hai, that means software for drivers. On my desk, it means turning a voice command into a relay click.</p>
-          <a className="bench-cta" href="#projects">Explore my work <span>↓</span></a>
-        </div>
-        <figure className="bench-figure" data-active={active}>
-          <div className="bench-caption"><span>From my workbench</span><span>ESP32 / BT</span></div>
-          <RelayBoard active={active} />
-          <figcaption><div><small>Interactive model</small><strong>VoxRelay</strong></div>
-            <button type="button" aria-label="Switch model relay" aria-pressed={active} onClick={() => setActive(!active)}>
-              <i />Relay {active ? "on" : "off"}
-            </button>
-          </figcaption>
-        </figure>
-      </div>
-    </section>
-  );
+    <nav className="patches" aria-label="Select project instrument">{works.map((p,i) => <button key={p.id} aria-pressed={mode === i} onClick={() => { setMode(i); setTurn(0); }}><small>0{i+1}</small>{p.title}<i /></button>)}</nav>
+    <details key={work.id} className="notes"><summary>Inside {work.title}</summary><p>{work.architecture}</p><ul>{work.highlights.map(h => <li key={h}>{h}</li>)}</ul><small>{work.tags.join(" / ")}</small></details>
+  </section>;
 }
