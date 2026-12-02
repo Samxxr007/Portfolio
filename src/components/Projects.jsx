@@ -20,12 +20,12 @@ export default function Projects() {
             <div className="chapter-shell projects-shell">
                 <div className="projects-heading chapter-head">
                     <div>
-                        <p className="chapter-kicker">CHAPTER 04 / SELECTED WORK</p>
-                        <h2 className="chapter-heading">BUILT TO<br /><em>DO SOMETHING.</em></h2>
+                        <p className="chapter-kicker">PROJECT INDEX</p>
+                        <h2 className="chapter-heading">Selected <em>work.</em></h2>
                     </div>
                     <div className="projects-heading-side">
                         <span className="projects-count">{String(featuredProjects.length).padStart(2, "0")}</span>
-                        <p className="chapter-intro">Selected systems, experiments, and shipped ideas. Each one starts with a problem worth solving.</p>
+                        <p className="chapter-intro">Recent builds in embedded control, product analytics, procurement, and flight simulation.</p>
                     </div>
                 </div>
 
@@ -60,7 +60,7 @@ export default function Projects() {
                                     )}
                                     {project.deploy && (
                                         <a href={project.deploy} target="_blank" rel="noopener noreferrer">
-                                            Live build <ArrowUpRight size={15} aria-hidden="true" />
+                                            {project.deployLabel || "Live build"} <ArrowUpRight size={15} aria-hidden="true" />
                                         </a>
                                     )}
                                 </div>
@@ -73,7 +73,7 @@ export default function Projects() {
                     <div className="project-archive-intro">
                         <div>
                             <span className="chapter-label">THE EXTENDED INDEX</span>
-                            <h3>More experiments. More systems.</h3>
+                            <h3>Earlier projects</h3>
                         </div>
                         <button className="project-archive-toggle" type="button" onClick={() => setIsArchiveOpen(!isArchiveOpen)} aria-expanded={isArchiveOpen}>
                             {isArchiveOpen ? "Close archive" : `Open archive · ${archiveProjects.length}`}

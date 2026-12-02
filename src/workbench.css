@@ -1,0 +1,58 @@
+.skip-content {position:fixed;top:-6rem;left:1rem;z-index:60;background:white;padding:1rem}
+.skip-content:focus {top:1rem}
+.portfolio-story > #home.bench {min-height:auto;padding:clamp(108px,10vw,168px) max(5vw,18px) clamp(40px,5vw,86px);background:#f5f1e8;color:#191a18}
+.bench-inner {max-width:1500px;margin:auto;display:grid;grid-template-columns:1.05fr 1fr;align-items:center;gap:5vw}
+.bench-label,.bench-caption,.bench-figure small,.bench-figure button,.board-sign {font:500 11px/1.4 "JetBrains Mono",monospace;text-transform:uppercase;letter-spacing:.08em}
+.bench-label {display:flex;align-items:center;gap:10px}
+.bench-label::before {content:"";width:23px;height:3px;background:#d94b2c}
+.bench-copy h1 {font:700 clamp(72px,9.5vw,158px)/.84 "Space Grotesk",sans-serif;letter-spacing:-.09em;margin:.32em 0 .24em}
+.bench-copy h1 span {color:#d94b2c}
+.bench-bio {max-width:44ch;font-size:clamp(16px,1.2vw,20px);line-height:1.55;color:#474741}
+.bench-cta {margin-top:26px;padding:13px 19px;background:#1e2420;color:#fff;display:inline-flex;align-items:center;gap:28px;border-radius:2px;font-weight:600}
+.bench-cta span {color:#ffd6a0}
+.bench-figure {position:relative;isolation:isolate;display:grid;grid-template-rows:auto 1fr auto;min-width:0;aspect-ratio:1.12;padding:clamp(16px,2.2vw,34px);overflow:hidden;color:#f7f2dc;background-color:#222a25;background-image:radial-gradient(#526052 1px,transparent 1px);background-size:15px 15px}
+.bench-caption,.bench-figure figcaption {display:flex;align-items:center;justify-content:space-between;gap:12px;position:relative;z-index:1}
+.bench-caption {color:#d4decf;border-bottom:1px solid #667062;padding-bottom:10px}
+.bench-figure figcaption {border-top:1px solid #667062;padding-top:12px}
+.bench-figure figcaption strong {display:block;font:700 clamp(24px,2.6vw,40px)/1 "Space Grotesk",sans-serif;letter-spacing:-.06em}
+.bench-figure figcaption small {display:block;color:#c4d3bd;margin-bottom:4px}
+.bench-figure button {background:#303a32;color:white;min-height:44px;border:1px solid #8c9889;padding:8px 12px;cursor:pointer;display:flex;align-items:center;gap:8px}
+.bench-figure button i,.board-led {background:#8a9887;border-radius:50%}
+.bench-figure button i {width:9px;height:9px}
+.bench-figure[data-active=true] button i,.board-led[data-active=true] {background:#cbfb7c;box-shadow:0 0 12px #a1f64a}
+.bench-stage {display:grid;place-items:center;perspective:700px;min-height:0;container-type:inline-size}
+.relay-board {width:69%;aspect-ratio:1.62;position:relative;border-radius:6%;transform-style:preserve-3d;transform:rotateX(42deg) rotateZ(-24deg);transition:transform .45s ease;background:linear-gradient(130deg,#48735c,#31513e 60%,#17392d);border:2px solid #88a083;box-shadow:0 3px #223c2d,0 6px #122c21,0 23px 21px #07150fc4;color:#f1e9c8;font:700 3.3cqw/1 "Space Grotesk",sans-serif}
+.bench-figure[data-active=true] .relay-board {transform:rotateX(34deg) rotateZ(-17deg) translateY(-3%)}
+.board-hole {position:absolute;width:4%;aspect-ratio:1;border-radius:100%;background:#1a261f;border:.65cqw solid #d4bf85}
+.h1,.h2 {top:5%}.h3,.h4 {bottom:5%}.h1,.h3 {left:3%}.h2,.h4 {right:3%}
+.board-traces {position:absolute;inset:12% 9%;opacity:.65;background:repeating-linear-gradient(35deg,transparent 0 7px,#809466 7px 8px,transparent 8px 11px)}
+.board-chip,.board-coil,.board-terminals {position:absolute;display:grid;align-content:center;justify-items:start;transform:translateZ(7px);border-radius:4%;padding:3%;box-shadow:0 4px #292e28,1px 9px 7px #17291d88}
+.board-chip {left:9%;top:24%;width:33%;height:50%;background:linear-gradient(140deg,#d6d9cc,#a0a79d 60%,#e3e5d8);color:#36423a;border:2px solid #ccd0c6}
+.board-chip small,.board-coil small {font-size:1.35cqw;letter-spacing:.02em}
+.board-chip b,.board-coil b {font-size:4.3cqw;letter-spacing:-.07em}
+.board-chip i {height:8px;margin-top:8%;width:56%;background:repeating-linear-gradient(90deg,#576252 0 2px,transparent 2px 4px)}
+.board-coil {left:48%;top:16%;width:34%;height:53%;background:linear-gradient(145deg,#fd8753,#d6592f);border:1px solid #ffc5a1;color:#432113;transform:translateZ(14px);box-shadow:0 4px #994625,0 8px #80361d,0 16px 9px #22312399}
+.board-coil span {font:600 1.6cqw monospace;margin-top:6%}
+.board-header {position:absolute;top:10%;left:12%;width:32%;height:7%;background:repeating-linear-gradient(90deg,#dfcb8f 0 6%,#25352a 6% 11%)}
+.board-terminals {right:12%;bottom:10%;width:29%;height:14%;display:flex;align-items:center;justify-content:space-around;background:#acbb8f;padding:1%;box-shadow:0 4px #526547}
+.board-terminals i {height:80%;aspect-ratio:1;border-radius:50%;background:linear-gradient(125deg,#ced0bb 40%,#5c634e 42% 53%,#d6d8c0 55%)}
+.board-led {position:absolute;right:7%;top:43%;width:3%;aspect-ratio:1}
+.board-sign {position:absolute;bottom:10%;left:12%;font-size:1.5cqw}
+@media(min-width:701px) and (prefers-reduced-motion:no-preference) {
+ .bench-copy {animation:bench-enter .46s ease-out both}
+ .bench-figure {animation:bench-enter .54s ease-out both}
+}
+@keyframes bench-enter {from {opacity:.1;translate:0 12px} to {opacity:1;translate:0 0}}
+@media(max-width:700px) {
+ .bench-inner {grid-template-columns:1fr;gap:28px}
+ .bench-copy h1 {font-size:clamp(72px,17vw,112px)}
+ .bench-figure {aspect-ratio:1.25}
+ .bench-label,.bench-caption,.bench-figure figcaption small {font-size:10px}
+ .bench-cta {margin-top:18px}
+}
+@media(prefers-reduced-motion:reduce) {
+ html {scroll-behavior:auto!important}
+ .relay-board {transition:none}
+}
+
+.bench :focus-visible,.skip-content:focus-visible {outline:3px solid #df793c;outline-offset:4px}

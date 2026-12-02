@@ -159,7 +159,7 @@ export default function ProjectSpecsModal({ project, isOpen, onClose }) {
                                         rel="noopener noreferrer"
                                         className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-[#151515] text-[#F5F1E8] hover:bg-[#FF4F2B] font-bold text-xs tracking-wide transition-colors"
                                     >
-                                        <span>Launch App</span>
+                                        <span>{project.deployLabel || "Launch App"}</span>
                                         <ArrowUpRight size={15} />
                                     </a>
                                 )}

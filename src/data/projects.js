@@ -1,6 +1,95 @@
 export const categories = ["All", "AI & Machine Learning", "Full Stack & Web", "Systems & DevOps"];
 
 export const projects = [
+{
+    "id": "voxrelay",
+    "number": "01",
+    "title": "VoxRelay",
+    "category": "Embedded control",
+    "status": "Native Android",
+    "metric": "Voice to relay",
+    "featured": true,
+    "description": "Speak a command on Android to switch an ESP32 relay or test its buzzer over Bluetooth.",
+    "tags": [
+        "Kotlin",
+        "Jetpack Compose",
+        "ESP32",
+        "Bluetooth SPP"
+    ],
+    "architecture": "Speech input → command parser → Bluetooth serial → ESP32 GPIO",
+    "highlights": [
+        "Manual controls work over a local connection",
+        "The ESP32 sends a response after a command"
+    ],
+    "github": "https://github.com/Samxxr007/Voxrelay-Your-voice-Your-control",
+    "deploy": "https://github.com/Samxxr007/Voxrelay-Your-voice-Your-control/releases/latest",
+    "deployLabel": "Android release"
+},
+{
+    "id": "signalweave",
+    "number": "02",
+    "title": "SignalWeave",
+    "category": "Product analytics",
+    "status": "Data warehouse",
+    "metric": "Reviews to patterns",
+    "featured": true,
+    "description": "Trace recurring complaints across products by mining customer reviews in a dimensional warehouse.",
+    "tags": [
+        "React",
+        "FastAPI",
+        "PostgreSQL",
+        "Scikit-learn"
+    ],
+    "architecture": "Review ingestion → ETL → star schema → text mining → dashboard",
+    "highlights": [
+        "Explore sentiment by product and aspect",
+        "Cluster reviews and inspect association rules"
+    ],
+    "github": "https://github.com/Samxxr007/SignalWeave-Product-Feedback-Design-Intelligence-Platform"
+},
+{
+    "id": "procureflow",
+    "number": "03",
+    "title": "ProcureFlow",
+    "category": "Enterprise software",
+    "status": "Procurement ERP",
+    "metric": "Request to payment",
+    "featured": true,
+    "description": "Follow a purchase from requisition to invoice verification, then exercise the same workflow with automated QA.",
+    "tags": [
+        "React",
+        "Node.js",
+        "FastAPI",
+        "Prisma"
+    ],
+    "architecture": "Purchase requisition → approval → invoice verification → disbursement",
+    "highlights": [
+        "Test authorization across workflow states",
+        "Select regression tests based on predicted risk"
+    ],
+    "github": "https://github.com/Samxxr007/ProcureFlow-Procurement-Purchase-Management-ERP"
+},
+{
+    "id": "aerosim",
+    "number": "04",
+    "title": "AeroSim",
+    "category": "Simulation",
+    "status": "Research prototype",
+    "metric": "Flight by flight",
+    "featured": true,
+    "description": "Compare a component’s predicted response with recorded flight data, then use inspection evidence to update its digital twin.",
+    "tags": [
+        "Digital twins",
+        "Historical telemetry",
+        "Physics modelling"
+    ],
+    "architecture": "Flight history → prediction → observed response → inspection update",
+    "highlights": [
+        "Retain the prediction made before each flight",
+        "Update damage estimates using inspection evidence"
+    ],
+    "github": "https://github.com/Samxxr007/AEROSIM"
+},
     {
         id: "indiax",
         number: "01",
@@ -9,7 +98,7 @@ export const projects = [
         category: "AI & Machine Learning",
         status: "SIH 2026 Prototype",
         metric: "7 ML Models • 100% PHI Precision",
-        featured: true,
+        featured: false,
         tagline: "Connecting crop pesticides, livestock antimicrobials, and regulatory compliance through trained ML inference.",
         description: "SIH 2026 unified farm-level chemical intelligence and cross-domain traceability platform connecting crop pesticides, livestock antimicrobials, and regulatory compliance with 7 trained Scikit-Learn/XGBoost models.",
         architecture: "React & TypeScript Frontend → FastAPI Gateway → Scikit-Learn/XGBoost Inference Engine → Prisma ORM & PostgreSQL DB",
@@ -30,7 +119,7 @@ export const projects = [
         category: "AI & Machine Learning",
         status: "Real-Time AI",
         metric: "YOLOv11 • <45ms CCTV GIS Tracking",
-        featured: true,
+        featured: false,
         tagline: "Sub-45ms computer vision pipeline identifying road surface hazards from municipal video feeds with GIS geotagging.",
         description: "Intelligent Smart City road surface damage detection and predictive maintenance planning system utilizing municipal CCTV video streams, YOLOv11 Computer Vision, and interactive Leaflet GIS mapping.",
         architecture: "Municipal CCTV Feed → OpenCV Frame Extraction → YOLOv11 Damage Detector (<45ms) → FastAPI GIS Spatial Service → Leaflet UI",
@@ -50,7 +139,7 @@ export const projects = [
         category: "AI & Machine Learning",
         status: "Live Production",
         metric: "AI Demand Forecast • Direct Marketplace",
-        featured: true,
+        featured: false,
         tagline: "Direct B2B auction platform eliminating middlemen for coastal fishing communities with oceanographic demand intelligence.",
         description: "Mobile-first Next.js 14 application for coastal Indian fishermen in Tamil Nadu & Kerala featuring AI-powered marine demand forecasting, real-time ocean data, and direct bulk buyer matchmaking.",
         architecture: "Next.js 14 App Router → AI Time-Series Forecaster → Real-Time Oceanography API → Direct Bulk Buyer Match Engine",
@@ -71,7 +160,7 @@ export const projects = [
         category: "Systems & DevOps",
         status: "CI/CD Ecosystem",
         metric: "100% Automated Build & Deploy",
-        featured: true,
+        featured: false,
         tagline: "Automated microservice containerization, testing matrix, and zero-downtime deployment pipeline.",
         description: "Production-grade CI/CD ecosystem designed for automated containerization, unit testing, and continuous deployment of Next.js microservices using Docker and GitHub Actions workflows.",
         architecture: "Git Push → GitHub Actions Matrix Test → Docker Multi-Stage Image Build → Container Registry → Automated Production Deploy",
