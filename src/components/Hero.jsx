@@ -14,7 +14,7 @@ export default function Hero({ motion }) {
     <div className="stage">
       <div className="legend" key={work.id}>
         <span className="micro"><i className="pilot" /> Selected instrument / 0{mode + 1}</span>
-        <h1>{work.title}<span>.</span></h1>
+        <h1 data-long={work.title.length > 8}>{work.title}<span>.</span></h1>
         <p>{work.description}</p>
         <div className="actions"><a href={work.github}>Explore source ↗</a>{work.deploy && <a href={work.deploy}>Android release ↗</a>}</div>
       </div>

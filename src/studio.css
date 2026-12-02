@@ -127,3 +127,7 @@ footer{display:flex;justify-content:space-between;align-items:center;padding:22p
  .filters{align-items:start}
 }
 @media(max-width:400px){.console-top,.micro{font-size:9px}.transport{font-size:9px}.actions a{padding:10px}.legend p{font-size:15px}}
+
+.legend{container-type:inline-size;min-width:0}
+.legend h1{font-size:min(19cqw,146px);white-space:nowrap;overflow-wrap:normal}
+.legend h1[data-long=true]{font-size:min(16.5cqw,128px)}
