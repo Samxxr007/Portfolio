@@ -1,5 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { motion as Motion, AnimatePresence } from "framer-motion";
+import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Navbar from "./components/Navbar";
 import Hero from "./components/Hero";
 import About from "./components/About";
@@ -14,6 +16,7 @@ import { ThemeProvider } from "./context/ThemeContext";
 import ClickSpark from "./components/ClickSpark";
 import { useReducedMotion } from "./hooks/useReducedMotion";
 
+gsap.registerPlugin(ScrollTrigger);
 
 export default function App() {
   const [isLoading, setIsLoading] = useState(true);
@@ -27,51 +30,63 @@ export default function App() {
   }, [isLoading]);
 
   useEffect(() => {
-    if (isLoading) return undefined;
+    if (isLoading || reducedMotion) return undefined;
 
-    const sections = Array.from(document.querySelectorAll(
-      ".portfolio-story > #home, .portfolio-story > .story-chapter"
-    ));
-    if (!sections.length) return undefined;
+    const story = document.querySelector(".portfolio-story");
+    if (!story) return undefined;
 
-    // Every chapter gets a one-shot entrance when it actually reaches the viewport.
-    // Nothing is hidden before the observer fires, so direct hash links stay readable.
-    if (reducedMotion || !("IntersectionObserver" in window)) {
-      sections.forEach((section) => section.classList.add("chapter-motion-live"));
-      return undefined;
-    }
+    const media = gsap.matchMedia();
+    media.add({ desktop: "(min-width: 768px)", mobile: "(max-width: 767px)" }, ({ conditions }) => {
+      const { desktop } = conditions;
+      const chapters = story.querySelectorAll(".story-chapter:not(#home)");
+      chapters.forEach((chapter, index) => {
+        const title = chapter.querySelector(".chapter-heading");
+        if (!title) return;
+        // Anchor each trigger to a stationary parent. The type and artwork move
+        // independently while the chapter's links and controls retain normal flow.
+        const entrance = gsap.timeline({
+          defaults: { ease: "none" },
+          scrollTrigger: {
+            trigger: title.parentElement, start: "top 97%", end: "top 32%",
+            scrub: true, invalidateOnRefresh: true,
+          },
+        });
+        entrance.fromTo(title, {
+          x: (index % 2 ? 1 : -1) * (desktop ? 38 : 9),
+          y: desktop ? 38 : 18, rotationX: desktop ? -15 : 0,
+          transformPerspective: 900, transformOrigin: "left bottom",
+        }, { x: 0, y: 0, rotationX: 0 }, 0);
+        const kicker = chapter.querySelector(".chapter-kicker");
+        if (kicker) entrance.fromTo(kicker, { y: -12 }, { y: 0 }, 0);
 
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (!entry.isIntersecting) return;
-        entry.target.classList.add("chapter-motion-live");
-        observer.unobserve(entry.target);
+        const layers = chapter.querySelectorAll(
+          ".about-focus-row, .skills-index-row, .experience-entry, .project-feature-body, .credential-stage, .contact-finale__orbit"
+        );
+        layers.forEach(layer => {
+          gsap.fromTo(layer, { y: desktop ? 33 : 13, scale: desktop ? 0.975 : 1 }, {
+            y: 0, scale: 1, ease: "none", transformOrigin: "left center",
+            scrollTrigger: { trigger: layer, start: "top 98%", end: "top 58%", scrub: true },
+          });
+        });
       });
-    }, { threshold: 0.01, rootMargin: "0px 0px 0px 0px" });
-
-    sections.forEach((section) => {
-      section.classList.remove("chapter-motion-live");
-      section.classList.add("chapter-motion-ready");
-      observer.observe(section);
+      const divider = story.querySelector(".story-divider__line");
+      if (divider) gsap.fromTo(divider, { scaleX: 0.08, transformOrigin: "left center" }, {
+        scaleX: 1, ease: "none",
+        scrollTrigger: { trigger: divider.parentElement, start: "top bottom", end: "top 45%", scrub: true },
+      });
     });
 
-    const revealVisibleSections = () => {
-      sections.forEach((section) => {
-        const rect = section.getBoundingClientRect();
-        if (rect.bottom > 0 && rect.top < window.innerHeight) {
-          section.classList.add("chapter-motion-live");
-          observer.unobserve(section);
-        }
-      });
-    };
-    const frame = window.requestAnimationFrame(revealVisibleSections);
-
+    // Archive expansion, font loading and image sizing can move later scenes.
+    let refreshFrame;
+    const observer = new ResizeObserver(() => {
+      cancelAnimationFrame(refreshFrame);
+      refreshFrame = requestAnimationFrame(() => ScrollTrigger.refresh());
+    });
+    observer.observe(story);
     return () => {
-      window.cancelAnimationFrame(frame);
       observer.disconnect();
-      sections.forEach((section) => {
-        section.classList.remove("chapter-motion-ready", "chapter-motion-live");
-      });
+      cancelAnimationFrame(refreshFrame);
+      media.revert();
     };
   }, [isLoading, reducedMotion]);
 

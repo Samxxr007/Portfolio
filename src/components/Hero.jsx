@@ -70,7 +70,7 @@ export default function Hero() {
                     // Let the document keep moving while the hero animates.
                     // Pinning here made the first wheel gesture spend itself on the hero,
                     // so the next gesture was needed to reach the next chapter.
-                    end: () => `+=${Math.round(window.innerHeight * 0.62)}`,
+                    end: "bottom top",
                     pin: false,
                     scrub: 0.45,
                     anticipatePin: 1,
@@ -85,8 +85,8 @@ export default function Hero() {
                 .to(lineTwoRef.current, { xPercent: 12, yPercent: -42, autoAlpha: 0.1 }, 0)
                 .to(lineThreeRef.current, { xPercent: -5, yPercent: -58, autoAlpha: 0.06 }, 0)
                 .to(artworkRef.current, { scale: 1.1, xPercent: -2, yPercent: -2, rotation: 2 }, 0)
-                .to(".orbital-hero__support", { y: -44, autoAlpha: 0.05 }, 0.18)
-                .to(".orbital-hero__eyebrow, .orbital-hero__footer", { autoAlpha: 0.05 }, 0.12);
+                .to(".orbital-hero__support", { y: -12 }, 0.18)
+                .to(".orbital-hero__eyebrow", { autoAlpha: 0.05 }, 0.12);
         }, hero);
 
         // Wait until the first layout has painted before measuring the pin range.

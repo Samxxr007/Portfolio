@@ -138,12 +138,6 @@ export default function Contact() {
                         </AnimatePresence>
                     </div>
                 </div>
-
-                <footer className="contact-finale__footer">
-                    <a href="#home" className="contact-finale__signature">SAMEER AHMED G<span>.</span></a>
-                    <span>BUILD WITH CURIOSITY. SHIP WITH CARE.</span>
-                    <a href="#home" className="contact-finale__backtop">BACK TO TOP ↑</a>
-                </footer>
             </div>
         </section>
     );

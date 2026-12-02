@@ -97,6 +97,10 @@ export default function OrbitalCore({ reducedMotion = false, scrollProgressRef }
         // The same scroll progress that moves the hero type gently turns the
         // whole artifact. Exponential damping avoids the visible frame-by-frame lag.
         const progress = Math.max(0, Math.min(1, scrollProgressRef?.current ?? 0));
+        // Travel along a shallow arc while keeping the laptop screen in frame.
+        const arc = Math.sin(progress * Math.PI * 0.5);
+        state.camera.position.set(0.94 * arc, 0.44 * arc, 5.8 - 1.05 * arc);
+        state.camera.lookAt(0, 0.12 * arc, 0);
         const targetY = pointerTarget.current.y + progress * Math.PI * 1.12;
         const damping = 1 - Math.exp(-9.5 * delta);
         group.rotation.y += (targetY - group.rotation.y) * damping;
