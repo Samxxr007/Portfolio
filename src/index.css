@@ -2647,3 +2647,16 @@ header:not(.nav-scrolled) .portfolio-nav-link { color: #F5F1E8 !important; }
     animation: none !important;
   }
 }
+
+/* Let the document scroll through the camera move before the practice chapter enters. */
+@media (min-width: 900px) and (min-height: 620px) and (prefers-reduced-motion: no-preference) {
+  .portfolio-story > #home.orbital-hero {
+    min-height: 172svh;
+    padding-block: 0;
+  }
+  .portfolio-story > #home.orbital-hero .orbital-hero__inner {
+    position: sticky;
+    top: 0;
+    min-height: 100svh;
+  }
+}

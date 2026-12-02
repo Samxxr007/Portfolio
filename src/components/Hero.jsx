@@ -62,31 +62,29 @@ export default function Hero() {
                 { y: 0, autoAlpha: 1, duration: 0.9, stagger: 0.14, ease: "power3.out" }
             );
 
-            const scene = gsap.timeline({
-                defaults: { ease: "none" },
-                scrollTrigger: {
-                    trigger: hero,
-                    start: "top top",
-                    // Let the document keep moving while the hero animates.
-                    // Pinning here made the first wheel gesture spend itself on the hero,
-                    // so the next gesture was needed to reach the next chapter.
-                    end: "bottom top",
-                    pin: false,
-                    scrub: 0.45,
-                    anticipatePin: 1,
-                    invalidateOnRefresh: true,
-                    onUpdate: (self) => { scrollProgressRef.current = self.progress; },
-                    onRefresh: (self) => { scrollProgressRef.current = self.progress; },
-                },
+            const media = gsap.matchMedia();
+            media.add({ wide: "(min-width: 900px) and (min-height: 620px)", all: "all" }, ({ conditions }) => {
+                const wide = conditions.wide;
+                const scene = gsap.timeline({
+                    defaults: { ease: "none", duration: 1 },
+                    scrollTrigger: {
+                        trigger: hero, start: "top top",
+                        end: wide ? "bottom bottom" : "bottom top",
+                        scrub: true, invalidateOnRefresh: true,
+                        onUpdate: self => { scrollProgressRef.current = self.progress; },
+                        onRefresh: self => { scrollProgressRef.current = self.progress; },
+                    },
+                });
+                scene
+                    .to(lineOneRef.current, { xPercent: wide ? -28 : -9, yPercent: -18 }, 0)
+                    .to(lineTwoRef.current, { xPercent: wide ? 17 : 5, yPercent: -4 }, 0)
+                    .to(lineThreeRef.current, { xPercent: wide ? -10 : -4, yPercent: 12 }, 0)
+                    .to(artworkRef.current, {
+                        scale: wide ? 1.34 : 1.06, xPercent: wide ? -13 : 0,
+                        yPercent: wide ? -5 : -3, rotation: wide ? -7 : -2,
+                    }, 0);
             });
-
-            scene
-                .to(lineOneRef.current, { xPercent: -13, yPercent: -24, autoAlpha: 0.12 }, 0)
-                .to(lineTwoRef.current, { xPercent: 12, yPercent: -42, autoAlpha: 0.1 }, 0)
-                .to(lineThreeRef.current, { xPercent: -5, yPercent: -58, autoAlpha: 0.06 }, 0)
-                .to(artworkRef.current, { scale: 1.1, xPercent: -2, yPercent: -2, rotation: 2 }, 0)
-                .to(".orbital-hero__support", { y: -12 }, 0.18)
-                .to(".orbital-hero__eyebrow", { autoAlpha: 0.05 }, 0.12);
+            return () => media.revert();
         }, hero);
 
         // Wait until the first layout has painted before measuring the pin range.

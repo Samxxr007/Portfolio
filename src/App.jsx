@@ -50,10 +50,14 @@ export default function App() {
           },
         });
         entrance.fromTo(title, {
-          x: (index % 2 ? 1 : -1) * (desktop ? 38 : 9),
-          y: desktop ? 38 : 18, rotationX: desktop ? -15 : 0,
+          x: (index % 2 ? 1 : -1) * (desktop ? 90 : 19),
+          y: desktop ? 68 : 26, rotationX: desktop ? -24 : -5,
           transformPerspective: 900, transformOrigin: "left bottom",
         }, { x: 0, y: 0, rotationX: 0 }, 0);
+        const emphasis = title.querySelector("em, .contact-outline-word");
+        if (emphasis) entrance.fromTo(emphasis, {
+          x: desktop ? 58 : 12, skewX: -6, transformOrigin: "left bottom",
+        }, { x: 0, skewX: 0 }, 0);
         const kicker = chapter.querySelector(".chapter-kicker");
         if (kicker) entrance.fromTo(kicker, { y: -12 }, { y: 0 }, 0);
 
