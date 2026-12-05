@@ -5,6 +5,8 @@ import ProjectSpecsModal from "./ProjectSpecsModal";
 import { useReducedMotion } from "../hooks/useReducedMotion";
 import { projects, categories } from "../data/projects";
 
+import TechnicalFallback from "./scene/TechnicalFallback";
+
 const CinematicStage = lazy(() => import("./scene/CinematicStage"));
 const sceneLabels = { waresync: "Autonomous mobile robot", procureflow: "Transaction server rack", signalweave: "Digital signal analyzer", roadguard: "CCTV spatial detection", aerosim: "Engine turbine assembly" };
 
@@ -81,7 +83,7 @@ export default function Projects() {
                         </div>
                         <div className="cinema-gallery__stage">
                             <div className="cinema-gallery__visual">
-                                <Suspense fallback={<div className="cinema-loading-orbit" />}><CinematicStage mode={project.id} /></Suspense>
+                                <Suspense fallback={<div className="cinema-stage"><TechnicalFallback mode={project.id} /></div>}><CinematicStage mode={project.id} /></Suspense>
                                 <span className="cinema-gallery__label">CONCEPTUAL 3D STUDY / {sceneLabels[project.id] || "System architecture"}</span>
                                 <span className="cinema-gallery__number" aria-hidden="true">{String(featuredIndex + 1).padStart(2, "0")}</span>
                             </div>

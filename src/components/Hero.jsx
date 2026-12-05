@@ -7,6 +7,8 @@ import { signalPulseLottie, scrollWaveLottie } from "../data/lottieAnimations";
 import ResumeModal from "./ResumeModal";
 import { useReducedMotion } from "../hooks/useReducedMotion";
 
+import TechnicalFallback from "./scene/TechnicalFallback";
+
 const CinematicStage = lazy(() => import("./scene/CinematicStage"));
 
 if (typeof window !== "undefined") {
@@ -123,7 +125,7 @@ export default function Hero() {
                                 <span>ORBITAL ARCHIVE / 001</span>
                                 <span>CPU · CIRCUIT BOARD</span>
                             </div>
-                            <Suspense fallback={<div className="cinema-loading-orbit" />}>
+                            <Suspense fallback={<div className="cinema-stage"><TechnicalFallback /></div>}>
                                 <CinematicStage mode="hero" />
                             </Suspense>
                             <div className="orbital-hero__artwork-index">01 / 07</div>
