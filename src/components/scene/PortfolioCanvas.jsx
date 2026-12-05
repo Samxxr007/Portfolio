@@ -16,6 +16,7 @@ export default function PortfolioCanvas({ className = "", progressRef, fullscree
     const containerRef = useRef(null);
     const [isVisible, setIsVisible] = useState(true);
     const hasWebGL = useWebGL();
+    const [contextLost, setContextLost] = useState(false);
     const reducedMotion = useReducedMotion();
 
     // IntersectionObserver to pause the render loop when scrolled off-screen
@@ -35,7 +36,7 @@ export default function PortfolioCanvas({ className = "", progressRef, fullscree
     }, []);
 
     // If WebGL is not available, render the lightweight SVG/CSS architectural fallback
-    if (!hasWebGL) {
+    if (!hasWebGL || contextLost) {
         return (
             <div ref={containerRef} className={`w-full h-full ${className}`}>
                 <SceneFallback />
@@ -55,8 +56,8 @@ export default function PortfolioCanvas({ className = "", progressRef, fullscree
                 camera={{ position: [0, .6, 8], fov: 40 }}
                 // Active continuous rendering when in viewport; completely stopped when off-screen
                 frameloop={isVisible ? (reducedMotion ? "demand" : "always") : "never"}
-                shadows
-                dpr={[1, Math.min(typeof window !== "undefined" ? window.devicePixelRatio : 1, 1.35)]}
+                onCreated={({ gl }) => gl.domElement.addEventListener("webglcontextlost", event => { event.preventDefault(); setContextLost(true); }, { once: true })}
+                dpr={[1, Math.min(typeof window !== "undefined" ? window.devicePixelRatio : 1, 1.25)]}
                 gl={{
                     antialias: true,
                     alpha: true,

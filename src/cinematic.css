@@ -481,3 +481,44 @@
 @media(prefers-reduced-motion:reduce) { #home .workstation-scene-title { display:none; } }
 header .mobile-nav-panel a { color:#151515 !important; }
 header .mobile-nav-panel a:hover { color:#b73920 !important; }
+
+/* One continuous opening: the lens enters the display and the next real
+   chapter scrolls into view while the laptop fades away. */
+.portfolio-story > section#home.orbital-hero {
+  --workstation-exit:0;
+  --workstation-wash:0%;
+  background:radial-gradient(ellipse at 72% 42%,color-mix(in srgb,#7b8996, #f5f1e8 var(--workstation-wash)) 0%,color-mix(in srgb,#3e4956,#f5f1e8 var(--workstation-wash)) 55%,color-mix(in srgb,#29343f,#f5f1e8 var(--workstation-wash)) 100%) !important;
+}
+#home .workstation-halo { background:radial-gradient(ellipse at center,#e3a27026,transparent 68%); }
+.portfolio-story > #home.orbital-hero .orbital-hero__artwork { opacity:calc(1 - var(--workstation-exit)) !important; }
+#home[data-stage=complete] .orbital-hero__artwork { visibility:hidden; }
+@media(min-height:560px) and (prefers-reduced-motion:no-preference) {
+  .portfolio-story > #home.orbital-hero { height:calc(100svh + clamp(440px,76svh,760px)) !important; }
+  .portfolio-story > #home.orbital-hero[data-stage] .scene-fallback__artifact { transform:translateX(calc(24vw * (1 - min(1,var(--workstation-progress)*3)))) scale(calc(1 + clamp(0,(var(--workstation-progress) - .28)*9,3.4))); }
+  #home .scene-fallback__screen { background:linear-gradient(145deg,#42596f,#243548); transform:perspective(800px) rotateX(calc(22deg * (1 - min(1,var(--workstation-progress)*3)))); transform-origin:bottom; }
+  #home .scene-fallback__deck { transform:none; }
+}
+@media(max-width:700px) and (min-height:560px) and (prefers-reduced-motion:no-preference) {
+  .portfolio-story > #home.orbital-hero[data-stage] .scene-fallback__artifact { transform:translateY(calc(22vh * (1 - min(1,var(--workstation-progress)*3)))) scale(calc(1 + clamp(0,(var(--workstation-progress) - .28)*9,3.4))); }
+}
+/* The continuation is light, readable and never held invisible by a
+   scroll observer. Projects keep their distinct atmosphere and real media. */
+@keyframes story-opacity-reveal { from { opacity:.78; } to { opacity:1; } }
+.portfolio-story .story-reveal-pending { opacity:1 !important; }
+.portfolio-story > :is(#about,#experience).story-chapter {
+  background:#f5f1e8 !important; color:#222b32 !important; color-scheme:light;
+}
+.portfolio-story > section:is(#about,#experience).story-chapter :is(h1,h2,h3,h4,p,li,span,small,strong,em,label,a,button) { color:#222b32 !important; }
+.portfolio-story > section:is(#about,#experience).story-chapter :is(.chapter-intro,.about-statement p,.about-focus-row p,.chapter-rail,.experience-entry-period,.experience-entry-location,.experience-entry-status,.experience-entry-company small,.experience-entry-points p,.experience-entry-skills span,.experience-endnote) { color:#50595f !important; opacity:1; }
+.portfolio-story > #about.story-chapter .chapter-text-link,
+.portfolio-story > #experience.story-chapter .experience-entry-main h3 { color:#222b32 !important; }
+.portfolio-story > section:is(#about,#experience).story-chapter :is(.chapter-kicker,.chapter-label,.chapter-rail__number,.experience-entry-number,.about-focus-number,.chapter-heading em,.experience-entry-status.is-current) { color:#ac3921 !important; }
+.portfolio-story > #experience.story-chapter .experience-entry-skills span { background:#e3dfd6; }
+.portfolio-story > #experience.story-chapter { --chapter-previous:#eae5dc; }
+.portfolio-story > #skills.story-chapter { --chapter-previous:#f5f1e8; }
+.portfolio-story > #certificates.story-chapter { --chapter-previous:#343d46; }
+.portfolio-story > #projects.story-chapter { background:#343d46 !important; }
+.portfolio-story > #projects.story-chapter .project-case { background:linear-gradient(135deg,color-mix(in srgb,var(--case-atmosphere),#46515d 35%),#303a45 54%,#29333d 100%); }
+.portfolio-story > #contact.story-chapter { background:#343d46 !important; }
+.portfolio-story > #contact.story-chapter :is(.contact-finale__form-wrap,.contact-note-form input,.contact-note-form textarea) { background:#3e4954; }
+.story-footer { background:#343d46 !important; }

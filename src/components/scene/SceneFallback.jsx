@@ -4,7 +4,7 @@ const codeRows = [
 
 export default function SceneFallback({ className = "" }) {
     return (
-        <div className={`scene-fallback relative w-full h-full flex items-center justify-center overflow-hidden ${className}`} role="img" aria-label="Three-dimensional laptop showing code, surrounded by an orange systems orbit">
+        <div className={`scene-fallback relative w-full h-full flex items-center justify-center overflow-hidden ${className}`} role="img" aria-label="Laptop showing a software workspace">
             <div className="scene-fallback__halo" aria-hidden="true" />
             <div className="scene-fallback__orbit" aria-hidden="true">
                 <span /><span /><span />
@@ -29,12 +29,9 @@ export default function SceneFallback({ className = "" }) {
                     <div className="scene-fallback__trackpad" />
                     <span className="scene-fallback__signal" />
                 </div>
-                <div className="scene-fallback__board" aria-hidden="true"><i/><i/><i/><i/><i/></div>
-                <div className="scene-fallback__battery" aria-hidden="true"><i/><i/><i/></div>
-                <div className="scene-fallback__shell" aria-hidden="true" />
+
             </div>
-            <div className="scene-fallback__annotation scene-fallback__annotation--left">PRODUCT<br />ENGINEERING</div>
-            <div className="scene-fallback__annotation scene-fallback__annotation--right">UI / API / AI<br /><b>ONE SYSTEM</b></div>
+
         </div>
     );
 }

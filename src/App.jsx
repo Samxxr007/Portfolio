@@ -77,7 +77,7 @@ export default function App() {
       target.classList.add("story-revealed");
       observer.unobserve(target);
     };
-    const inset = Math.min(110, Math.round(window.innerHeight * .12));
+    const inset = 0;
     const observer = new IntersectionObserver(entries => {
       for (const entry of entries) {
         if (entry.isIntersecting) reveal(entry.target);
@@ -148,9 +148,6 @@ export default function App() {
               <Navbar />
               <main ref={setStory} className="portfolio-story flex flex-col items-center w-full">
                 <Hero />
-                <div className="story-divider">
-                  <span>01 / FROM HARDWARE TO SOFTWARE</span><span className="story-divider__line" aria-hidden="true" /><a className="story-divider__toolkit" href="#skills">EXPLORE THE TOOLKIT ↓</a>
-                </div>
                 <About />
                 <TechStack />
                 <Experience />

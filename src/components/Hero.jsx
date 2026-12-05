@@ -37,13 +37,15 @@ export default function Hero() {
             const update = (progress) => {
                 progressRef.current = progress;
                 hero.style.setProperty("--workstation-progress", progress.toFixed(4));
-                hero.dataset.shot = progress >= .23 && progress < .97 ? "exploded" : "assembled";
-                hero.dataset.stage = progress < .10 ? "opening" : progress < .29 ? "expanding" : progress < .79 ? "exploded" : progress < .97 ? "reassembling" : "complete";
+                const exit = wide ? Math.max(0, Math.min(1, (progress - .69) / .31)) : 0;
+                hero.style.setProperty("--workstation-exit", exit.toFixed(4));
+                hero.style.setProperty("--workstation-wash", `${(exit * 100).toFixed(2)}%`);
+                hero.dataset.stage = progress < .09 ? "opening" : progress < .38 ? "unfolding" : progress < .69 ? "immersive" : progress < .98 ? "exiting" : "complete";
             };
             const trigger = ScrollTrigger.create({
                 trigger: wide ? hero : artwork,
                 start: wide ? "top top" : "top 78%",
-                end: wide ? () => "+=" + Math.max(1, hero.offsetHeight - innerRef.current.offsetHeight) : "center 31%",
+                end: wide ? () => "+=" + Math.max(1, hero.offsetHeight - innerRef.current.offsetHeight + innerRef.current.offsetHeight * .42) : "center 31%",
                 invalidateOnRefresh: true,
                 onUpdate: self => update(self.progress),
                 onRefresh: self => update(self.progress),
@@ -53,7 +55,7 @@ export default function Hero() {
                 scrollTrigger: {
                     trigger: wide ? hero : artwork,
                     start: wide ? "top top" : "top 92%",
-                    end: wide ? () => "+=" + Math.max(1, hero.offsetHeight - innerRef.current.offsetHeight) : "center 25%",
+                    end: wide ? () => "+=" + Math.max(1, hero.offsetHeight - innerRef.current.offsetHeight + innerRef.current.offsetHeight * .42) : "center 25%",
                     scrub: .2,
                     invalidateOnRefresh: true,
                 },
@@ -87,7 +89,6 @@ export default function Hero() {
                 ref={heroRef}
                 className="story-chapter story-chapter--hero orbital-hero relative isolate w-full overflow-clip"
                 aria-labelledby="hero-title"
-                data-shot="assembled"
                 data-stage="opening"
             >
                 <div ref={innerRef} className="orbital-hero__inner">
@@ -128,25 +129,10 @@ export default function Hero() {
                         </div>
 
                         <div ref={artworkRef} className="orbital-hero__artwork" aria-hidden="true">
-                            <div className="orbital-hero__artwork-caption">
-                                <span>WORKSTATION / 001</span>
-                                <span className="workstation-mode"><span className="workstation-mode__assembled">ASSEMBLED VIEW</span><span className="workstation-mode__exploded">MACBOOK · ANATOMY STUDY</span></span>
-                            </div>
                             <Suspense fallback={<SceneFallback />}>
                                 <PortfolioCanvas progressRef={progressRef} fullscreenRef={fullscreenRef} />
                             </Suspense>
-                            <div className="workstation-scene-title" aria-hidden="true">
-                                <span>01 / INDUSTRIAL DESIGN STUDY</span>
-                                <strong>Under the hood<span>.</span></strong>
-                                <small>MACBOOK PRO-STYLE RECONSTRUCTION</small>
-                            </div>
-                            <div className="workstation-inspect">
-                                <div className="workstation-inspect__parts">
-                                    <span>DISPLAY</span><span>KEYBOARD</span><span>CPU / MEMORY</span><span>BATTERY</span><span>CHASSIS</span>
-                                </div>
-                                <div className="workstation-inspect__track"><i /></div>
-                                <div className="workstation-inspect__caption"><span className="workstation-instruction">SCROLL TO DISASSEMBLE / REASSEMBLE</span><span>HARDWARE → SOFTWARE</span></div>
-                            </div>
+
                         </div>
                     </div>
 
@@ -154,7 +140,7 @@ export default function Hero() {
                         <span>CHENNAI, INDIA</span>
                         <a href="#about" className="orbital-hero__scroll-cue">
                             <LottieMark animationData={scrollWaveLottie} still={reducedMotion} className="lottie-scroll" />
-                            <span>SCROLL TO OPEN THE WORKSTATION <span aria-hidden="true">↓</span></span>
+                            <span>SCROLL TO EXPLORE <span aria-hidden="true">↓</span></span>
                         </a>
                         <span>BUILT WITH INTENTION</span>
                     </div>

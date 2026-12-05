@@ -92,8 +92,8 @@ function ProjectCase({ project, index, total, reducedMotion, onDetails }) {
     const capture = useRef(null);
     const { scrollYProgress: headingProgress } = useScroll({ target: header, offset: ["start 97%", "start 66%"] });
     const { scrollYProgress: captureProgress } = useScroll({ target: capture, offset: ["start 98%", "start 64%"] });
-    const titleOpacity = useTransform(headingProgress, [0, 1], [.25, 1]);
-    const mediaOpacity = useTransform(captureProgress, [0, 1], [.4, 1]);
+    const titleOpacity = useTransform(headingProgress, [0, 1], [.82, 1]);
+    const mediaOpacity = useTransform(captureProgress, [0, 1], [.88, 1]);
     const { scrollYProgress } = useScroll({ target: stage, offset: ["start end", "center center"] });
     const progress = useTransform(scrollYProgress, [0, 1], [.12, 1]);
     const number = String(index + 1).padStart(2, "0");

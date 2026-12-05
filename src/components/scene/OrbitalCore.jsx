@@ -56,7 +56,7 @@ function makeDeck() {
 function makeDisplay() {
     return canvasTexture(1600,1000,(ctx,w,h)=>{
         const g=ctx.createLinearGradient(0,0,w,h);
-        g.addColorStop(0,"#10151e");g.addColorStop(.44,"#253748");g.addColorStop(1,"#11121a");ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
+        g.addColorStop(0,"#344555");g.addColorStop(.44,"#526e85");g.addColorStop(1,"#2f3d50");ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
         // Original abstract desktop wallpaper, no replica of a proprietary OS.
         for(let i=0;i<7;i++){
             ctx.save();ctx.translate(w*.57,h*.54);ctx.rotate(-.85+i*.17);
@@ -64,7 +64,7 @@ function makeDisplay() {
             a.addColorStop(0,"#101a29");a.addColorStop(.48,i%2?"#63849c":"#344e6d");a.addColorStop(.8,i%2?"#d69775":"#627d97");a.addColorStop(1,"#202d3d");
             ctx.fillStyle=a;ctx.beginPath();ctx.ellipse(0,0,730-i*54,245-i*19,0,0,Math.PI*2);ctx.fill();ctx.restore();
         }
-        const shade=ctx.createLinearGradient(0,h*.4,0,h);shade.addColorStop(0,"#080a1000");shade.addColorStop(1,"#080a1090");ctx.fillStyle=shade;ctx.fillRect(0,0,w,h);
+        const shade=ctx.createLinearGradient(0,h*.4,0,h);shade.addColorStop(0,"#080a1000");shade.addColorStop(1,"#1a263b50");ctx.fillStyle=shade;ctx.fillRect(0,0,w,h);
         ctx.fillStyle="#ffffffd9";ctx.textAlign="center";ctx.font="500 29px Arial";ctx.fillText("S A M E E R   A H M E D   G",w/2,h*.78);
         ctx.fillStyle="#d7e3eaaa";ctx.font="17px Arial";ctx.fillText("S O F T W A R E   /   S Y S T E M S   /   I N T E L L I G E N C E",w/2,h*.835);
     });
@@ -80,8 +80,9 @@ function makeMark() {
 }
 
 export default function OrbitalCore({ reducedMotion = false, progressRef, fullscreenRef }) {
-    const root=useRef(null), display=useRef(null), deck=useRef(null), board=useRef(null), battery=useRef(null), shell=useRef(null);
-    const turn=useRef(-.42), yaw=useRef(-.42), spread=useRef(0), fill=useRef(0);
+    const root=useRef(null), display=useRef(null);
+    const turn=useRef(-.42), yaw=useRef(-.42);
+    const lens=useRef({ center:new THREE.Vector3(), normal:new THREE.Vector3(), rotation:new THREE.Quaternion(), position:new THREE.Vector3(), target:new THREE.Vector3() });
     const assets=useMemo(()=>{
         const textures={deck:makeDeck(),display:makeDisplay(),mark:makeMark()};
         const mat={
@@ -91,14 +92,9 @@ export default function OrbitalCore({ reducedMotion = false, progressRef, fullsc
             glass:new THREE.MeshBasicMaterial({map:textures.display,toneMapped:false}),
             deck:new THREE.MeshBasicMaterial({map:textures.deck,toneMapped:false}),
             mark:new THREE.MeshBasicMaterial({map:textures.mark,transparent:true,depthWrite:false}),
-            pcb:new THREE.MeshStandardMaterial({color:"#203f35",roughness:.63,metalness:.2}),
-            chip:new THREE.MeshStandardMaterial({color:"#171b20",roughness:.38,metalness:.32}),
-            gold:new THREE.MeshStandardMaterial({color:"#c0a26c",roughness:.38,metalness:.72}),
-            battery:new THREE.MeshStandardMaterial({color:"#2d333b",roughness:.6,metalness:.18}),
         };
         const geo={lid:new RoundedBoxGeometry(3.46,2.22,.067,4,.045), bezel:new RoundedBoxGeometry(3.40,2.16,.025,4,.035),
-            top:new RoundedBoxGeometry(3.5,.078,2.28,4,.075), bottom:new RoundedBoxGeometry(3.5,.10,2.28,4,.075),
-            pcb:new RoundedBoxGeometry(3.13,.055,.87,3,.045), cell:new RoundedBoxGeometry(.92,.085,1.00,3,.06)};
+            top:new RoundedBoxGeometry(3.5,.078,2.28,4,.075), bottom:new RoundedBoxGeometry(3.5,.10,2.28,4,.075)};
         return {textures,mat,geo};
     },[]);
     useEffect(()=>()=>{Object.values(assets.textures).forEach(t=>t.dispose());Object.values(assets.mat).forEach(m=>m.dispose());Object.values(assets.geo).forEach(g=>g.dispose());},[assets]);
@@ -107,46 +103,41 @@ export default function OrbitalCore({ reducedMotion = false, progressRef, fullsc
         if(!root.current)return;
         const p=reducedMotion?0:progressRef?.current??0, dt=Math.min(delta,.05);
         const full=!!fullscreenRef?.current&&!reducedMotion;
-        const targetFill=full?smooth(p,.04,.29):0;
-        const targetSpread=smooth(p,.23,.66)*(1-smooth(p,.79,.985));
-        spread.current=reducedMotion?0:THREE.MathUtils.damp(spread.current,targetSpread,10,dt);
-        fill.current=reducedMotion?0:THREE.MathUtils.damp(fill.current,targetFill,10,dt);
-        const e=spread.current, f=fill.current, aspect=state.size.width/Math.max(1,state.size.height), compact=aspect<1;
+        const opening=smooth(p,.035,.38);
+        const center=full?smooth(p,.05,.30):0;
+        const dive=full?smooth(p,.32,.68):0;
+        const aspect=state.size.width/Math.max(1,state.size.height), compact=aspect<1;
         if(!reducedMotion)turn.current=(turn.current+dt*.30)%(Math.PI*2);
-        const targetYaw=e>.035 ? -.12+Math.sin(state.clock.elapsedTime*.38)*.16 : turn.current;
-        yaw.current+=Math.atan2(Math.sin(targetYaw-yaw.current),Math.cos(targetYaw-yaw.current))*(1-Math.exp(-dt*5.5));
-        root.current.rotation.set(.025+.065*e,reducedMotion?-.26:yaw.current,-.025);
-        root.current.position.y=reducedMotion?0:Math.sin(state.clock.elapsedTime*.75)*.025*(1-e);
-        display.current.position.set((compact?-.08:-1.45)*e,-.47+(compact?2.03:1.57)*e,-1.06+.63*e);
-        display.current.rotation.x=-.22+.23*e;
-        deck.current.position.set((compact?.10:1.55)*e,-.53+(compact?.99:1.03)*e,.03);
-        deck.current.rotation.x=(compact?.52:.72)*e;
-        board.current.position.set((compact?-.06:-1.75)*e,-.53+(compact?-.12:-.52)*e,-.58+.57*e);
-        board.current.rotation.x=1.0*e;
-        board.current.visible=e>.025;
-        battery.current.position.set((compact?.08:1.62)*e,-.54-(compact?.90:.65)*e,.32-.32*e);
-        battery.current.rotation.x=.94*e;
-        battery.current.visible=e>.025;
-        shell.current.position.set(0,-.61-(compact?1.9:1.85)*e,.03);
-        shell.current.rotation.x=(compact?.58:.72)*e;
+        const targetYaw=reducedMotion?-.26:turn.current*(1-opening);
+        yaw.current+=Math.atan2(Math.sin(targetYaw-yaw.current),Math.cos(targetYaw-yaw.current))*(1-Math.exp(-dt*9));
+        root.current.rotation.set(.025*(1-center),yaw.current,-.025*(1-center));
+        root.current.position.y=0;
+        // Hinge axis remains attached to the back of the keyboard.
+        display.current.rotation.x=THREE.MathUtils.lerp(.56,-.22,opening);
+        root.current.updateWorldMatrix(true,true);
         const camera=state.camera;
-        // Fit physical hardware to its actual viewport, then move the lens
-        // from the opening split-screen composition to an immersive wide shot.
-        const initialZ=full?(compact?Math.max(9.4,4.1/(Math.max(.35,aspect)*.728*.82)):8.2):Math.max(6.9,3.95/(Math.max(.35,aspect)*.728*.87));
-        const wideZ=compact?Math.max(9+5.5*e,3.85/(Math.max(.35,aspect)*.728*.91)+3.0*e):6.25+5.65*e;
-        camera.position.x=0;
-        camera.position.y=THREE.MathUtils.damp(camera.position.y,.6+.56*e,8,dt);
-        camera.position.z=THREE.MathUtils.damp(camera.position.z,THREE.MathUtils.lerp(initialZ,wideZ,f),9,dt);
-        camera.lookAt(0,.20+.10*e,0);
+        const fit=full?(compact?Math.max(9.4,4.1/(Math.max(.35,aspect)*.728*.82)):8.2):Math.max(6.9,3.95/(Math.max(.35,aspect)*.728*.87));
+        const close=compact?Math.max(7.3,3.7/(Math.max(.35,aspect)*.728*.94)):6.25;
+        const vectors=lens.current;
+        // The camera follows the actual display plane, not a screen-space mockup.
+        display.current.localToWorld(vectors.center.set(0,1.102,.038));
+        display.current.getWorldQuaternion(vectors.rotation);
+        vectors.normal.set(0,0,1).applyQuaternion(vectors.rotation);
+        const distance=Math.min(2.015/(.728*1.12),3.29/(.728*Math.max(.35,aspect)*1.12));
+        vectors.position.set(0,.72,THREE.MathUtils.lerp(fit,close,center));
+        vectors.target.copy(vectors.center).addScaledVector(vectors.normal,distance);
+        camera.position.copy(vectors.position).lerp(vectors.target,dive);
+        vectors.target.set(0,.18,0).lerp(vectors.center,dive);
+        camera.lookAt(vectors.target);
         if(camera.isPerspectiveCamera){
             const w=state.size.width,h=state.size.height;
-            const offsetX=full&&!compact?-w*.235*(1-f):0;
-            const offsetY=full&&compact?-h*.25*(1-f):0;
+            const offsetX=full&&!compact?-w*.235*(1-center):0;
+            const offsetY=full&&compact?-h*.25*(1-center):0;
             if(w&&h)camera.setViewOffset(w,h,offsetX,offsetY,w,h);
         }
     });
     return <group ref={root}>
-        <group ref={display} position={[0,-.47,-1.06]} rotation={[-.22,0,0]}>
+        <group ref={display} position={[0,-.47,-1.06]} rotation={[.56,0,0]}>
             <mesh geometry={geo.lid} material={mat.silver} position={[0,1.11,-.028]} castShadow receiveShadow />
             <mesh geometry={geo.bezel} material={mat.black} position={[0,1.11,.022]} castShadow />
             <mesh position={[0,1.102,.038]} material={mat.glass}><planeGeometry args={[3.29,2.015]} /></mesh>
@@ -154,32 +145,12 @@ export default function OrbitalCore({ reducedMotion = false, progressRef, fullsc
             <mesh position={[0,2.11,.048]} material={mat.edge}><circleGeometry args={[.018,16]} /></mesh>
             <mesh position={[0,1.11,-.064]} rotation={[0,Math.PI,0]} material={mat.mark}><planeGeometry args={[.66,.66]} /></mesh>
         </group>
-        <group ref={deck} position={[0,-.53,.03]}>
+        <group position={[0,-.53,.03]}>
             <mesh geometry={geo.top} material={mat.silver} castShadow receiveShadow />
             <mesh rotation={[-Math.PI/2,0,0]} position={[0,.0405,0]} material={mat.deck}><planeGeometry args={[3.40,2.19]} /></mesh>
             <mesh position={[0,.015,-1.07]} material={mat.black}><boxGeometry args={[3.04,.055,.08]} /></mesh>
         </group>
-        <group ref={board} visible={false}>
-            <mesh geometry={geo.pcb} material={mat.pcb} castShadow receiveShadow />
-            <mesh position={[0,.045,0]} material={mat.gold}><boxGeometry args={[.74,.035,.64]} /></mesh>
-            <mesh position={[0,.076,0]} material={mat.chip}><boxGeometry args={[.51,.04,.49]} /></mesh>
-            {[-.72,.72].map(x=><group key={x} position={[x,.044,0]}>
-                {[ -.19, .19 ].map(z=><mesh key={z} position={[0,0,z]} material={mat.chip}><boxGeometry args={[.33,.053,.25]} /></mesh>)}
-                {Array.from({length:7},(_,i)=><mesh key={i} material={mat.gold} position={[(i-3)*.054,.005,.36]}><boxGeometry args={[.022,.012,.08]} /></mesh>)}
-            </group>)}
-            {[-1.26,1.26].map(x=><group key={x} position={[x,.045,0]}>
-                <mesh material={mat.black}><cylinderGeometry args={[.28,.28,.055,32]} /></mesh>
-                {Array.from({length:12},(_,i)=><mesh key={i} material={mat.edge} position={[Math.cos(i*Math.PI/6)*.16,.038,Math.sin(i*Math.PI/6)*.16]} rotation={[0,-i*Math.PI/6,0]}><boxGeometry args={[.16,.011,.034]} /></mesh>)}
-                <mesh position={[0,.044,0]} material={mat.chip}><cylinderGeometry args={[.07,.07,.02,20]} /></mesh>
-            </group>)}
-            {Array.from({length:15},(_,i)=><mesh key={i} material={mat.gold} position={[(i-7)*.18,.034,-.36]}><boxGeometry args={[.095,.008,.025]} /></mesh>)}
-        </group>
-        <group ref={battery} visible={false}>
-            <mesh material={mat.black} position={[0,-.025,0]}><boxGeometry args={[3.12,.03,1.09]} /></mesh>
-            {[-1.01,0,1.01].map(x=><mesh key={x} geometry={geo.cell} material={mat.battery} position={[x,.04,0]} castShadow />)}
-            <mesh position={[0,.083,0]} material={mat.gold}><boxGeometry args={[.17,.015,.24]} /></mesh>
-        </group>
-        <group ref={shell} position={[0,-.61,.03]}>
+        <group position={[0,-.61,.03]}>
             <mesh geometry={geo.bottom} material={mat.silver} castShadow receiveShadow />
             {[-1.52,1.52].flatMap(x=>[-.88,.88].map(z=><mesh key={x+":"+z} position={[x,-.055,z]} material={mat.black}><cylinderGeometry args={[.105,.105,.018,24]} /></mesh>))}
             {[-1.75,1.75].map(x=><group key={x} position={[x,0,-.55]}>
