@@ -62,7 +62,7 @@ export default function App() {
         if (kicker) entrance.fromTo(kicker, { y: -12 }, { y: 0 }, 0);
 
         const layers = chapter.querySelectorAll(
-          ".about-focus-row, .skills-index-row, .experience-entry, .cinema-gallery__visual, .credential-stage, .contact-finale__orbit"
+          ".about-focus-row, .experience-entry, .cinema-gallery__visual, .credential-stage, .contact-finale__orbit"
         );
         layers.forEach(layer => {
           gsap.fromTo(layer, { y: desktop ? 62 : 13, scale: desktop ? 0.94 : 1 }, {

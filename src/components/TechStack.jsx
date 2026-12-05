@@ -1,10 +1,6 @@
-import { lazy, Suspense } from "react";
 import { Code2, Layout, Database, Terminal, Cpu, Globe } from "lucide-react";
-import LottieMark from "./LottieMark";
-import { orbitalCompassLottie } from "../data/lottieAnimations";
+import { motion as Motion } from "framer-motion";
 import { useReducedMotion } from "../hooks/useReducedMotion";
-
-const CinematicStage = lazy(() => import("./scene/CinematicStage"));
 
 const skillGroups = [
     {
@@ -40,7 +36,6 @@ const skillGroups = [
 ];
 
 export default function TechStack() {
-    const allSkills = skillGroups.flatMap((group) => group.skills);
     const reducedMotion = useReducedMotion();
     return (
         <section id="skills" className="story-chapter story-chapter--skills">
@@ -50,43 +45,37 @@ export default function TechStack() {
                         <p className="chapter-kicker">CHAPTER 02 / THE TOOLKIT</p>
                         <h2 className="chapter-heading">TOOLS FOR<br /><em>MAKING IDEAS REAL.</em></h2>
                     </div>
-                    <div className="skills-heading-side">
-                        <Suspense fallback={null}><CinematicStage mode="skills" className="cinema-skill-art" /></Suspense>
-                        <LottieMark animationData={orbitalCompassLottie} still={reducedMotion} className="lottie-compass" />
-                        <p className="chapter-intro">
-                            A flexible toolkit across product interfaces, backend infrastructure, and applied AI.
-                            I choose the stack around the problem—not the other way around.
-                        </p>
-                    </div>
+                    <p className="chapter-intro">
+                        A flexible toolkit across product interfaces, backend infrastructure, and applied AI.
+                        I choose the stack around the problem—not the other way around.
+                    </p>
                 </div>
 
-                <div className="skills-index">
+                <div className="skills-field">
                     {skillGroups.map((group, index) => (
-                        <div className="skills-index-row chapter-row" key={group.title}>
-                            <span className="skills-index-number">0{index + 1}</span>
-                            <div className="skills-index-category">
-                                <span className="skills-index-icon">{group.icon}</span>
-                                <h3>{group.title}</h3>
+                        <Motion.article className="skills-field__group" key={group.title}
+                            initial={false}
+                            whileInView={reducedMotion ? undefined : { y: [18, 0], rotateX: [8, 0] }}
+                            viewport={{ once: true, amount: .25 }}
+                            transition={{ duration: .7, delay: (index % 3) * .09, ease: [0.22, 1, 0.36, 1] }}>
+                            <div className="skills-field__heading">
+                                <span className="skills-field__icon" aria-hidden="true">{group.icon}</span>
+                                <span className="skills-field__number" aria-hidden="true">0{index + 1}</span>
                             </div>
-                            <div className="skills-index-list">
-                                {group.skills.map((skill) => (
-                                    <span key={skill}>{skill}</span>
+                            <h3>{group.title}</h3>
+                            <ul aria-label={group.title} className="skills-field__words">
+                                {group.skills.map((skill, skillIndex) => (
+                                    <Motion.li key={skill} initial={false}
+                                        whileInView={reducedMotion ? undefined : { y: [9, 0] }}
+                                        viewport={{ once: true, amount: .5 }}
+                                        transition={{ duration: .45, delay: .035 * skillIndex }}
+                                        whileHover={reducedMotion ? undefined : { y: -3 }}>
+                                        {skill}
+                                    </Motion.li>
                                 ))}
-                            </div>
-                        </div>
+                            </ul>
+                        </Motion.article>
                     ))}
-                </div>
-
-                <div className="skills-marquee" aria-label="Technologies used">
-                    <div className="skills-marquee-track">
-                        {[0, 1].map((copy) => (
-                            <span className="skills-marquee-set" key={copy} aria-hidden={copy === 1 ? "true" : undefined}>
-                                {allSkills.map((skill, index) => (
-                                    <span key={skill + index}>{skill}<b> / </b></span>
-                                ))}
-                            </span>
-                        ))}
-                    </div>
                 </div>
             </div>
         </section>

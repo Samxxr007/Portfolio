@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { createPortal } from "react-dom";
 import { motion as Motion, AnimatePresence } from "framer-motion";
 import { X, ExternalLink, Github, CheckCircle2, Cpu, ArrowUpRight } from "lucide-react";
 
@@ -16,7 +17,7 @@ export default function ProjectSpecsModal({ project, isOpen, onClose }) {
 
     if (!project) return null;
 
-    return (
+    return createPortal(
         <AnimatePresence>
             {isOpen && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 md:p-8">
@@ -168,6 +169,7 @@ export default function ProjectSpecsModal({ project, isOpen, onClose }) {
                     </Motion.div>
                 </div>
             )}
-        </AnimatePresence>
+        </AnimatePresence>,
+        document.body
     );
 }

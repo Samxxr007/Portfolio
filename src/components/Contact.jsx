@@ -1,11 +1,9 @@
-import { lazy, Suspense, useState } from "react";
+import { useState } from "react";
 import { motion as Motion, AnimatePresence } from "framer-motion";
 import { AlertCircle, ArrowDownRight, ArrowUpRight, CheckCircle2, Github, Linkedin, Loader2, Mail, Send } from "lucide-react";
 import LottieMark from "./LottieMark";
 import { signalPulseLottie } from "../data/lottieAnimations";
 import { useReducedMotion } from "../hooks/useReducedMotion";
-
-const CinematicStage = lazy(() => import("./scene/CinematicStage"));
 
 export default function Contact() {
     const reducedMotion = useReducedMotion();
@@ -63,7 +61,15 @@ export default function Contact() {
                     </div>
 
                     <div className="contact-finale__orbit" aria-hidden="true">
-                        <Suspense fallback={null}><CinematicStage mode="contact" /></Suspense>
+                        <div className="contact-finale__orbit-ring contact-finale__orbit-ring--one" />
+                        <div className="contact-finale__orbit-ring contact-finale__orbit-ring--two" />
+                        <div className="contact-finale__orbit-center">
+                            <span>IDEA</span>
+                            <b>↗</b>
+                            <span>IN MOTION</span>
+                        </div>
+                        <span className="contact-finale__orbit-node contact-finale__orbit-node--one" />
+                        <span className="contact-finale__orbit-node contact-finale__orbit-node--two" />
                     </div>
                 </div>
 

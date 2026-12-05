@@ -26,15 +26,22 @@ const certificates = [
 
 export default function Certificates() {
     const [activeIndex, setActiveIndex] = useState(0);
+    const [compact, setCompact] = useState(() => window.matchMedia("(max-width: 900px)").matches);
+    useEffect(() => {
+        const media = window.matchMedia("(max-width: 900px)");
+        const onChange = () => setCompact(media.matches);
+        media.addEventListener("change", onChange);
+        return () => media.removeEventListener("change", onChange);
+    }, []);
     const swiperRef = useRef(null);
     const active = certificates[activeIndex];
 
     useEffect(() => {
         const swiper = swiperRef.current;
-        if (swiper && swiper.activeIndex !== activeIndex) {
+        if (compact && swiper && !swiper.destroyed && swiper.activeIndex !== activeIndex) {
             swiper.slideTo(activeIndex);
         }
-    }, [activeIndex]);
+    }, [activeIndex, compact]);
 
     return (
         <section id="certificates" className="story-chapter story-chapter--certificates">
@@ -95,7 +102,7 @@ export default function Certificates() {
                         <div className="credential-index__heading">
                             <div>
                                 <span className="chapter-label">THE INDEX</span>
-                                <p>Select or swipe a record to inspect it.</p>
+                                <p>{compact ? "Select or swipe a record to inspect it." : "Select a record to inspect it."}</p>
                             </div>
                             <div className="credential-swiper-nav">
                                 <button type="button" aria-label="Previous credential" onClick={() => setActiveIndex((activeIndex + certificates.length - 1) % certificates.length)}>
@@ -106,14 +113,16 @@ export default function Certificates() {
                                 </button>
                             </div>
                         </div>
-                        <Swiper
+                        {compact ? <Swiper
                             modules={[Pagination, Keyboard, A11y]}
+                            initialSlide={activeIndex}
                             onSwiper={(instance) => { swiperRef.current = instance; }}
                             onSlideChange={(instance) => {
                                 if (instance.activeIndex !== activeIndex) setActiveIndex(instance.activeIndex);
                             }}
                             pagination={{ clickable: true }}
                             keyboard={{ enabled: true }}
+                            centeredSlides
                             slidesPerView={1.2}
                             spaceBetween={10}
                             breakpoints={{
@@ -137,8 +146,7 @@ export default function Certificates() {
                                     </button>
                                 </SwiperSlide>
                             ))}
-                        </Swiper>
-                        <div className="credential-index__list">
+                        </Swiper> : <div className="credential-index__list">
                             {certificates.map((certificate, index) => (
                                 <button
                                     type="button"
@@ -155,7 +163,7 @@ export default function Certificates() {
                                     <span className="credential-index-item__arrow"><ArrowUpRight size={16} aria-hidden="true" /></span>
                                 </button>
                             ))}
-                        </div>
+                        </div>}
                         <div className="credential-index__footer">
                             <span>LEARNING / PRACTICE / DELIVERY</span>
                             <span>2025—2026</span>
