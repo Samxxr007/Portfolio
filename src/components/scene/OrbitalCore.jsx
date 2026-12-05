@@ -1,213 +1,190 @@
 import { useRef, useEffect, useMemo } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
+import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 
-/**
- * A sculptural laptop / systems artifact: software is the work, the signal ring
- * represents connected services, and the little nodes represent active systems.
- */
-export default function OrbitalCore({ reducedMotion = false, progressRef }) {
-    const groupRef = useRef(null);
-    const screenRef = useRef(null);
-    const keyboardRef = useRef(null);
-    const boardRef = useRef(null);
-    const batteryRef = useRef(null);
-    const shellRef = useRef(null);
-    const orbitRef = useRef(null);
-    const explode = useRef(0);
-    // A time-driven turntable. Pointer movement and scroll do not affect the
-    // rotation; it continues smoothly whenever the hero is on screen.
-    const turn = useRef(-0.38);
-
-    const materials = useMemo(() => ({
-        shell: new THREE.MeshStandardMaterial({ color: "#C8C3B9", roughness: 0.35, metalness: 0.48 }),
-        bezel: new THREE.MeshStandardMaterial({ color: "#20211F", roughness: 0.32, metalness: 0.25 }),
-        display: new THREE.MeshStandardMaterial({ color: "#111412", roughness: 0.28, metalness: 0.12, emissive: "#080B09", emissiveIntensity: 0.4 }),
-        keybed: new THREE.MeshStandardMaterial({ color: "#30312E", roughness: 0.6, metalness: 0.2 }),
-        key: new THREE.MeshStandardMaterial({ color: "#9F9B92", roughness: 0.55, metalness: 0.28 }),
-        code: new THREE.MeshStandardMaterial({ color: "#F5F1E8", roughness: 0.45, emissive: "#77736A", emissiveIntensity: 0.12 }),
-        codeMuted: new THREE.MeshStandardMaterial({ color: "#777C71", roughness: 0.5 }),
-        signal: new THREE.MeshStandardMaterial({ color: "#FF4F2B", roughness: 0.22, metalness: 0.35, emissive: "#6D1605", emissiveIntensity: 0.28 }),
-        pcb: new THREE.MeshStandardMaterial({ color: "#244C43", roughness: 0.54, metalness: 0.2 }),
-        copper: new THREE.MeshStandardMaterial({ color: "#DBA45E", roughness: 0.34, metalness: 0.65 }),
-        chip: new THREE.MeshStandardMaterial({ color: "#25292D", roughness: 0.36, metalness: 0.38 }),
-        battery: new THREE.MeshStandardMaterial({ color: "#626D77", roughness: 0.49, metalness: 0.45 }),
-        node: new THREE.MeshStandardMaterial({ color: "#F5F1E8", roughness: 0.26, metalness: 0.25, emissive: "#F5F1E8", emissiveIntensity: 0.12 }),
-    }), []);
-
-    const keyPositions = useMemo(() => {
-        const positions = [];
-        for (let row = 0; row < 4; row += 1) {
-            const cols = row === 3 ? 8 : 11;
-            for (let col = 0; col < cols; col += 1) {
-                const spacing = 1.82 / (cols - 1);
-                positions.push({
-                    key: `${row}-${col}`,
-                    x: (col - (cols - 1) / 2) * spacing,
-                    z: 0.10 + row * 0.18,
-                    width: row === 3 ? 0.13 : 0.105,
-                });
-            }
-        }
-        return positions;
-    }, []);
-
-    const codeLines = useMemo(() => ([
-        { x: -0.76, y: 0.72, w: 0.66, material: "signal" },
-        { x: -0.53, y: 0.51, w: 1.08, material: "code" },
-        { x: -0.60, y: 0.31, w: 0.92, material: "muted" },
-        { x: -0.51, y: 0.11, w: 0.80, material: "code" },
-        { x: -0.58, y: -0.09, w: 1.03, material: "muted" },
-        { x: -0.70, y: -0.29, w: 0.56, material: "signal" },
-        { x: -0.48, y: -0.49, w: 0.88, material: "code" },
-    ]), []);
-
-    const orbitGeometry = useMemo(() => {
-        const points = [
-            new THREE.Vector3(-1.65, -0.48, 0.25),
-            new THREE.Vector3(-1.56, 0.74, -0.45),
-            new THREE.Vector3(-0.76, 1.58, -0.6),
-            new THREE.Vector3(0.42, 1.74, -0.35),
-            new THREE.Vector3(1.48, 1.02, 0.05),
-            new THREE.Vector3(1.7, -0.26, 0.42),
-            new THREE.Vector3(0.94, -1.28, 0.55),
-            new THREE.Vector3(-0.28, -1.58, 0.28),
-            new THREE.Vector3(-1.34, -1.08, -0.12),
+// Original procedural reconstruction of a silver MacBook Pro-style workstation.
+// This is a physical-product study, not an Apple-supplied CAD model.
+const smooth = THREE.MathUtils.smoothstep;
+function canvasTexture(w, h, draw) {
+    const canvas = document.createElement("canvas");
+    canvas.width = w; canvas.height = h;
+    draw(canvas.getContext("2d"), w, h);
+    const texture = new THREE.CanvasTexture(canvas);
+    texture.colorSpace = THREE.SRGBColorSpace;
+    texture.anisotropy = 4;
+    return texture;
+}
+function rounded(ctx,x,y,w,h,r) {
+    ctx.beginPath(); ctx.roundRect(x,y,w,h,r); ctx.closePath();
+}
+function makeDeck() {
+    return canvasTexture(1600,1040,(ctx,w,h)=>{
+        const aluminum = ctx.createLinearGradient(0,0,w,h);
+        aluminum.addColorStop(0,"#b7b9ba"); aluminum.addColorStop(.5,"#a5a8aa"); aluminum.addColorStop(1,"#c5c6c6");
+        ctx.fillStyle=aluminum;ctx.fillRect(0,0,w,h);
+        ctx.fillStyle="#343639";rounded(ctx,183,52,1234,493,28);ctx.fill();
+        const rows = [
+            ["esc","F1","F2","F3","F4","F5","F6","F7","F8","F9","F10","F11","F12","●"],
+            ["~","1","2","3","4","5","6","7","8","9","0","-","=","delete"],
+            ["tab","Q","W","E","R","T","Y","U","I","O","P","[","]","\\ "],
+            ["caps","A","S","D","F","G","H","J","K","L",";","'","return"],
+            ["shift","Z","X","C","V","B","N","M",",",".","/","shift"],
+            ["fn","control","option","⌘"," ","⌘","option","◀","▼","▶"],
         ];
-        const curve = new THREE.CatmullRomCurve3(points, true, "centripetal", 0.5);
-        return new THREE.TubeGeometry(curve, 180, 0.035, 10, true);
-    }, []);
-
-    useEffect(() => () => {
-        orbitGeometry.dispose();
-        Object.values(materials).forEach((material) => material.dispose());
-    }, [materials, orbitGeometry]);
-
-    useFrame((state, delta) => {
-        const group = groupRef.current;
-        if (!group) return;
-
-        const target = reducedMotion ? 0 : THREE.MathUtils.smoothstep(progressRef?.current ?? 0, .11, .78);
-        const dt = Math.min(delta, .05);
-        explode.current = reducedMotion ? 0 : THREE.MathUtils.damp(explode.current, target, 8, dt);
-        const p = explode.current;
-
-        if (!reducedMotion) turn.current = (turn.current + dt * .40) % (Math.PI * 2);
-        group.rotation.set(reducedMotion ? .06 : .12 + .18 * p, reducedMotion ? -.16 : turn.current, -.055);
-        group.position.y = reducedMotion ? 0 : Math.sin(state.clock.elapsedTime * .68) * .035;
-        screenRef.current.position.set(0, .53 * p, -.22 * p);
-        keyboardRef.current.position.y = .22 * p;
-        boardRef.current.position.y = -.35 * p;
-        boardRef.current.visible = p > .025;
-        batteryRef.current.position.y = -.73 * p;
-        batteryRef.current.visible = p > .025;
-        shellRef.current.position.y = -1.08 * p;
-        orbitRef.current.scale.setScalar(1 + .14 * p);
-
-        // True scroll-directed camera truck, elevation and dolly. The turntable
-        // angle is independent of camera motion and never follows the pointer.
-        const shot = reducedMotion ? 0 : progressRef?.current ?? 0;
-        const camera = state.camera;
-        camera.position.x = THREE.MathUtils.damp(camera.position.x, -.42 * shot, 6, dt);
-        camera.position.y = THREE.MathUtils.damp(camera.position.y, .1 + 1.12 * shot, 6, dt);
-        // Fit the rotating silhouette in both landscape and narrow canvases.
-        const fit = Math.max(1, 1.05 / (state.size.width / Math.max(1, state.size.height)));
-        camera.position.z = THREE.MathUtils.damp(camera.position.z, (6.45 + 1.95 * p) * fit, 7, dt);
-        camera.lookAt(0, -.27 * p, 0);
+        rows.forEach((row,r)=>{
+            const weights = row.map((key,i)=>key===" "?5.0:([ "shift","return","delete","caps","tab"].includes(key)?1.5: (r===5&&i<4?1.15:1)));
+            const total = weights.reduce((n,x)=>n+x,0), gap=7, unit=(1202-(row.length-1)*gap)/total;
+            let x=200;
+            row.forEach((key,i)=>{
+                const kw=unit*weights[i]; const y=65+r*77;
+                ctx.fillStyle="#111214"; rounded(ctx,x,y,kw,64,8); ctx.fill();
+                let grad=ctx.createLinearGradient(x,y,x,y+64);grad.addColorStop(0,"#34363a");grad.addColorStop(1,"#17181a");
+                ctx.fillStyle=grad;rounded(ctx,x+2,y+2,kw-4,59,7);ctx.fill();
+                ctx.fillStyle="#e9e9eb";ctx.textAlign="center";ctx.textBaseline="middle";ctx.font=(key.length>2?"16":"22")+"px Arial";ctx.fillText(key,x+kw/2,y+32);
+                x+=kw+gap;
+            });
+        });
+        // Speaker grilles, trackpad, and fine-machined perimeter.
+        for(const start of [46,1451]) for(let row=0;row<49;row++)for(let col=0;col<10;col++){
+            ctx.fillStyle=row%2?"#4b4e51":"#56595b";ctx.beginPath();ctx.arc(start+col*10,71+row*9.3,1.8,0,Math.PI*2);ctx.fill();
+        }
+        ctx.strokeStyle="#777b80";ctx.lineWidth=3;rounded(ctx,490,566,620,430,23);ctx.stroke();
+        ctx.fillStyle="#b5b8ba";rounded(ctx,494,570,612,422,20);ctx.fill();
     });
+}
+function makeDisplay() {
+    return canvasTexture(1600,1000,(ctx,w,h)=>{
+        const g=ctx.createLinearGradient(0,0,w,h);
+        g.addColorStop(0,"#10151e");g.addColorStop(.44,"#253748");g.addColorStop(1,"#11121a");ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
+        // Original abstract desktop wallpaper, no replica of a proprietary OS.
+        for(let i=0;i<7;i++){
+            ctx.save();ctx.translate(w*.57,h*.54);ctx.rotate(-.85+i*.17);
+            const a=ctx.createLinearGradient(-540,0,520,150);
+            a.addColorStop(0,"#101a29");a.addColorStop(.48,i%2?"#63849c":"#344e6d");a.addColorStop(.8,i%2?"#d69775":"#627d97");a.addColorStop(1,"#202d3d");
+            ctx.fillStyle=a;ctx.beginPath();ctx.ellipse(0,0,730-i*54,245-i*19,0,0,Math.PI*2);ctx.fill();ctx.restore();
+        }
+        const shade=ctx.createLinearGradient(0,h*.4,0,h);shade.addColorStop(0,"#080a1000");shade.addColorStop(1,"#080a1090");ctx.fillStyle=shade;ctx.fillRect(0,0,w,h);
+        ctx.fillStyle="#ffffffd9";ctx.textAlign="center";ctx.font="500 29px Arial";ctx.fillText("S A M E E R   A H M E D   G",w/2,h*.78);
+        ctx.fillStyle="#d7e3eaaa";ctx.font="17px Arial";ctx.fillText("S O F T W A R E   /   S Y S T E M S   /   I N T E L L I G E N C E",w/2,h*.835);
+    });
+}
+function makeMark() {
+    return canvasTexture(256,256,(ctx)=>{
+        ctx.fillStyle="#35383b";ctx.translate(128,125);
+        ctx.beginPath();ctx.moveTo(4,-46);ctx.bezierCurveTo(-22,-64,-58,-48,-61,-7);ctx.bezierCurveTo(-65,30,-37,72,-17,73);
+        ctx.bezierCurveTo(-7,73,0,66,10,67);ctx.bezierCurveTo(25,69,30,78,43,64);ctx.bezierCurveTo(57,48,68,25,70,11);
+        ctx.bezierCurveTo(42,0,39,-27,60,-43);ctx.bezierCurveTo(43,-58,22,-61,4,-46);ctx.fill();
+        ctx.beginPath();ctx.moveTo(4,-52);ctx.bezierCurveTo(0,-77,23,-96,43,-94);ctx.bezierCurveTo(44,-75,27,-53,4,-52);ctx.fill();
+    });
+}
 
-    const lineMaterial = (name) => {
-        if (name === "signal") return materials.signal;
-        if (name === "muted") return materials.codeMuted;
-        return materials.code;
-    };
-
-    return (
-        <group ref={groupRef} position={[0, 0, 0]} scale={[1.12, 1.12, 1.12]}>
-            {/* Screen shell and inset display */}
-            <group ref={screenRef}>
-            <mesh material={materials.bezel} position={[0, 0.24, -0.08]} castShadow receiveShadow>
-                <boxGeometry args={[2.28, 1.58, 0.12]} />
-            </mesh>
-            <mesh material={materials.display} position={[0, 0.24, -0.013]}>
-                <boxGeometry args={[2.12, 1.42, 0.018]} />
-            </mesh>
-
-            {/* Minimal code lines: a symbolic glimpse of the system being built */}
-            {codeLines.map((line) => (
-                <mesh key={line.y} material={lineMaterial(line.material)} position={[line.x + line.w / 2, line.y, 0.002]}>
-                    <boxGeometry args={[line.w, 0.035, 0.012]} />
-                </mesh>
-            ))}
-            {[0, 1, 2].map((dot) => (
-                <mesh key={dot} material={dot === 0 ? materials.signal : materials.codeMuted} position={[-0.93 + dot * 0.12, 0.83, 0.002]}>
-                    <sphereGeometry args={[0.026, 12, 12]} />
-                </mesh>
-            ))}
-            <mesh material={materials.key} position={[0, 0.83, 0.002]}>
-                <boxGeometry args={[0.46, 0.024, 0.012]} />
-            </mesh>
-
-            </group>
-
-            {/* Bottom housing separates from the keyboard and internal assembly. */}
-            <group ref={shellRef}>
-            <mesh material={materials.shell} position={[0, -0.58, 0.45]} rotation={[-0.04, 0, 0]} castShadow receiveShadow>
-                <boxGeometry args={[2.52, 0.14, 1.48]} />
-            </mesh>
-            </group>
-            <group ref={keyboardRef}>
-            <mesh material={materials.shell} position={[0,-.52,.45]} castShadow receiveShadow><boxGeometry args={[2.48,.045,1.44]} /></mesh>
-            <mesh material={materials.keybed} position={[0, -0.497, 0.31]}>
-                <boxGeometry args={[2.05, 0.02, 0.76]} />
-            </mesh>
-            {keyPositions.map((key) => (
-                <mesh key={key.key} material={materials.key} position={[key.x, -0.482, key.z]}>
-                    <boxGeometry args={[key.width, 0.018, 0.09]} />
-                </mesh>
-            ))}
-            <mesh material={materials.bezel} position={[0, -0.493, 0.83]}>
-                <boxGeometry args={[0.58, 0.018, 0.32]} />
-            </mesh>
-            <mesh material={materials.signal} position={[0, -0.501, -0.18]}>
-                <boxGeometry args={[0.62, 0.016, 0.04]} />
-            </mesh>
-
-            </group>
-
-            {/* Conceptual hardware, visible only when the original shell separates. */}
-            <group ref={boardRef} visible={false}>
-                <mesh material={materials.pcb} position={[0,-.57,.26]} castShadow receiveShadow><boxGeometry args={[2.19,.055,.94]} /></mesh>
-                <mesh material={materials.copper} position={[-.59,-.51,.14]} castShadow><boxGeometry args={[.56,.055,.56]} /></mesh>
-                <mesh material={materials.chip} position={[-.59,-.465,.14]} castShadow><boxGeometry args={[.40,.045,.40]} /></mesh>
-                {[0,1,2,3,4,5].map(i => <mesh key={i} material={materials.copper} position={[.02+i*.075,-.532,.14]}><boxGeometry args={[.043,.012,.62]} /></mesh>)}
-                {[0,1].map(i => <group key={i} position={[.61,-.51,-.025+i*.36]}>
-                    <mesh material={materials.pcb} castShadow><boxGeometry args={[.68,.032,.27]} /></mesh>
-                    {[0,1,2].map(j => <mesh key={j} position={[-.21+j*.21,.025,0]} material={materials.chip}><boxGeometry args={[.15,.03,.18]} /></mesh>)}
-                </group>)}
-                {Array.from({length:9},(_,i)=><mesh key={i} material={materials.copper} position={[-.98+i*.24,-.534,.64]}><boxGeometry args={[.1,.012,.035]} /></mesh>)}
-                <mesh material={materials.key} position={[-.78,-.515,-.14]}><boxGeometry args={[.42,.04,.1]} /></mesh>
-            </group>
-            <group ref={batteryRef} visible={false}>
-                <mesh position={[0,-.58,.45]} material={materials.bezel} castShadow receiveShadow><boxGeometry args={[2.21,.04,1.10]} /></mesh>
-                {[-.69,0,.69].map(x=><mesh key={x} position={[x,-.535,.52]} material={materials.battery} castShadow><boxGeometry args={[.64,.065,.83]} /></mesh>)}
-                <mesh position={[0,-.492,.52]} material={materials.signal}><boxGeometry args={[.095,.012,.24]} /></mesh>
-            </group>
-
-            {/* The continuous orange route ties the separate pieces into one system */}
-            <group ref={orbitRef}>
-            <mesh geometry={orbitGeometry} material={materials.signal} castShadow />
-            {[[-1.48, 0.74, -0.4], [1.52, 0.86, 0.05], [0.92, -1.22, 0.5]].map((point, index) => (
-                <group key={index} position={point}>
-                    <mesh material={materials.node}>
-                        <sphereGeometry args={[0.075, 20, 20]} />
-                    </mesh>
-                    <mesh material={materials.signal} position={[0, 0, 0.06]}>
-                        <sphereGeometry args={[0.025, 12, 12]} />
-                    </mesh>
-                </group>
-            ))}
-            </group>
+export default function OrbitalCore({ reducedMotion = false, progressRef, fullscreenRef }) {
+    const root=useRef(null), display=useRef(null), deck=useRef(null), board=useRef(null), battery=useRef(null), shell=useRef(null);
+    const turn=useRef(-.42), yaw=useRef(-.42), spread=useRef(0), fill=useRef(0);
+    const assets=useMemo(()=>{
+        const textures={deck:makeDeck(),display:makeDisplay(),mark:makeMark()};
+        const mat={
+            silver:new THREE.MeshStandardMaterial({color:"#aeb2b6",metalness:.78,roughness:.32,envMapIntensity:.9}),
+            edge:new THREE.MeshStandardMaterial({color:"#8c9196",metalness:.87,roughness:.2}),
+            black:new THREE.MeshStandardMaterial({color:"#0a0a0c",metalness:.18,roughness:.28}),
+            glass:new THREE.MeshBasicMaterial({map:textures.display,toneMapped:false}),
+            deck:new THREE.MeshBasicMaterial({map:textures.deck,toneMapped:false}),
+            mark:new THREE.MeshBasicMaterial({map:textures.mark,transparent:true,depthWrite:false}),
+            pcb:new THREE.MeshStandardMaterial({color:"#203f35",roughness:.63,metalness:.2}),
+            chip:new THREE.MeshStandardMaterial({color:"#171b20",roughness:.38,metalness:.32}),
+            gold:new THREE.MeshStandardMaterial({color:"#c0a26c",roughness:.38,metalness:.72}),
+            battery:new THREE.MeshStandardMaterial({color:"#2d333b",roughness:.6,metalness:.18}),
+        };
+        const geo={lid:new RoundedBoxGeometry(3.46,2.22,.067,4,.045), bezel:new RoundedBoxGeometry(3.40,2.16,.025,4,.035),
+            top:new RoundedBoxGeometry(3.5,.078,2.28,4,.075), bottom:new RoundedBoxGeometry(3.5,.10,2.28,4,.075),
+            pcb:new RoundedBoxGeometry(3.13,.055,.87,3,.045), cell:new RoundedBoxGeometry(.92,.085,1.00,3,.06)};
+        return {textures,mat,geo};
+    },[]);
+    useEffect(()=>()=>{Object.values(assets.textures).forEach(t=>t.dispose());Object.values(assets.mat).forEach(m=>m.dispose());Object.values(assets.geo).forEach(g=>g.dispose());},[assets]);
+    const {mat,geo}=assets;
+    useFrame((state,delta)=>{
+        if(!root.current)return;
+        const p=reducedMotion?0:progressRef?.current??0, dt=Math.min(delta,.05);
+        const full=!!fullscreenRef?.current&&!reducedMotion;
+        const targetFill=full?smooth(p,.04,.29):0;
+        const targetSpread=smooth(p,.23,.66)*(1-smooth(p,.79,.985));
+        spread.current=reducedMotion?0:THREE.MathUtils.damp(spread.current,targetSpread,10,dt);
+        fill.current=reducedMotion?0:THREE.MathUtils.damp(fill.current,targetFill,10,dt);
+        const e=spread.current, f=fill.current, aspect=state.size.width/Math.max(1,state.size.height), compact=aspect<1;
+        if(!reducedMotion)turn.current=(turn.current+dt*.30)%(Math.PI*2);
+        const targetYaw=e>.035 ? -.12+Math.sin(state.clock.elapsedTime*.38)*.16 : turn.current;
+        yaw.current+=Math.atan2(Math.sin(targetYaw-yaw.current),Math.cos(targetYaw-yaw.current))*(1-Math.exp(-dt*5.5));
+        root.current.rotation.set(.025+.065*e,reducedMotion?-.26:yaw.current,-.025);
+        root.current.position.y=reducedMotion?0:Math.sin(state.clock.elapsedTime*.75)*.025*(1-e);
+        display.current.position.set((compact?-.08:-1.45)*e,-.47+(compact?2.03:1.57)*e,-1.06+.63*e);
+        display.current.rotation.x=-.22+.23*e;
+        deck.current.position.set((compact?.10:1.55)*e,-.53+(compact?.99:1.03)*e,.03);
+        deck.current.rotation.x=(compact?.52:.72)*e;
+        board.current.position.set((compact?-.06:-1.75)*e,-.53+(compact?-.12:-.52)*e,-.58+.57*e);
+        board.current.rotation.x=1.0*e;
+        board.current.visible=e>.025;
+        battery.current.position.set((compact?.08:1.62)*e,-.54-(compact?.90:.65)*e,.32-.32*e);
+        battery.current.rotation.x=.94*e;
+        battery.current.visible=e>.025;
+        shell.current.position.set(0,-.61-(compact?1.9:1.85)*e,.03);
+        shell.current.rotation.x=(compact?.58:.72)*e;
+        const camera=state.camera;
+        // Fit physical hardware to its actual viewport, then move the lens
+        // from the opening split-screen composition to an immersive wide shot.
+        const initialZ=full?(compact?Math.max(9.4,4.1/(Math.max(.35,aspect)*.728*.82)):8.2):Math.max(6.9,3.95/(Math.max(.35,aspect)*.728*.87));
+        const wideZ=compact?Math.max(9+5.5*e,3.85/(Math.max(.35,aspect)*.728*.91)+3.0*e):6.25+5.65*e;
+        camera.position.x=0;
+        camera.position.y=THREE.MathUtils.damp(camera.position.y,.6+.56*e,8,dt);
+        camera.position.z=THREE.MathUtils.damp(camera.position.z,THREE.MathUtils.lerp(initialZ,wideZ,f),9,dt);
+        camera.lookAt(0,.20+.10*e,0);
+        if(camera.isPerspectiveCamera){
+            const w=state.size.width,h=state.size.height;
+            const offsetX=full&&!compact?-w*.235*(1-f):0;
+            const offsetY=full&&compact?-h*.25*(1-f):0;
+            if(w&&h)camera.setViewOffset(w,h,offsetX,offsetY,w,h);
+        }
+    });
+    return <group ref={root}>
+        <group ref={display} position={[0,-.47,-1.06]} rotation={[-.22,0,0]}>
+            <mesh geometry={geo.lid} material={mat.silver} position={[0,1.11,-.028]} castShadow receiveShadow />
+            <mesh geometry={geo.bezel} material={mat.black} position={[0,1.11,.022]} castShadow />
+            <mesh position={[0,1.102,.038]} material={mat.glass}><planeGeometry args={[3.29,2.015]} /></mesh>
+            <mesh position={[0,2.084,.041]} material={mat.black}><boxGeometry args={[.34,.145,.01]} /></mesh>
+            <mesh position={[0,2.11,.048]} material={mat.edge}><circleGeometry args={[.018,16]} /></mesh>
+            <mesh position={[0,1.11,-.064]} rotation={[0,Math.PI,0]} material={mat.mark}><planeGeometry args={[.66,.66]} /></mesh>
         </group>
-    );
+        <group ref={deck} position={[0,-.53,.03]}>
+            <mesh geometry={geo.top} material={mat.silver} castShadow receiveShadow />
+            <mesh rotation={[-Math.PI/2,0,0]} position={[0,.0405,0]} material={mat.deck}><planeGeometry args={[3.40,2.19]} /></mesh>
+            <mesh position={[0,.015,-1.07]} material={mat.black}><boxGeometry args={[3.04,.055,.08]} /></mesh>
+        </group>
+        <group ref={board} visible={false}>
+            <mesh geometry={geo.pcb} material={mat.pcb} castShadow receiveShadow />
+            <mesh position={[0,.045,0]} material={mat.gold}><boxGeometry args={[.74,.035,.64]} /></mesh>
+            <mesh position={[0,.076,0]} material={mat.chip}><boxGeometry args={[.51,.04,.49]} /></mesh>
+            {[-.72,.72].map(x=><group key={x} position={[x,.044,0]}>
+                {[ -.19, .19 ].map(z=><mesh key={z} position={[0,0,z]} material={mat.chip}><boxGeometry args={[.33,.053,.25]} /></mesh>)}
+                {Array.from({length:7},(_,i)=><mesh key={i} material={mat.gold} position={[(i-3)*.054,.005,.36]}><boxGeometry args={[.022,.012,.08]} /></mesh>)}
+            </group>)}
+            {[-1.26,1.26].map(x=><group key={x} position={[x,.045,0]}>
+                <mesh material={mat.black}><cylinderGeometry args={[.28,.28,.055,32]} /></mesh>
+                {Array.from({length:12},(_,i)=><mesh key={i} material={mat.edge} position={[Math.cos(i*Math.PI/6)*.16,.038,Math.sin(i*Math.PI/6)*.16]} rotation={[0,-i*Math.PI/6,0]}><boxGeometry args={[.16,.011,.034]} /></mesh>)}
+                <mesh position={[0,.044,0]} material={mat.chip}><cylinderGeometry args={[.07,.07,.02,20]} /></mesh>
+            </group>)}
+            {Array.from({length:15},(_,i)=><mesh key={i} material={mat.gold} position={[(i-7)*.18,.034,-.36]}><boxGeometry args={[.095,.008,.025]} /></mesh>)}
+        </group>
+        <group ref={battery} visible={false}>
+            <mesh material={mat.black} position={[0,-.025,0]}><boxGeometry args={[3.12,.03,1.09]} /></mesh>
+            {[-1.01,0,1.01].map(x=><mesh key={x} geometry={geo.cell} material={mat.battery} position={[x,.04,0]} castShadow />)}
+            <mesh position={[0,.083,0]} material={mat.gold}><boxGeometry args={[.17,.015,.24]} /></mesh>
+        </group>
+        <group ref={shell} position={[0,-.61,.03]}>
+            <mesh geometry={geo.bottom} material={mat.silver} castShadow receiveShadow />
+            {[-1.52,1.52].flatMap(x=>[-.88,.88].map(z=><mesh key={x+":"+z} position={[x,-.055,z]} material={mat.black}><cylinderGeometry args={[.105,.105,.018,24]} /></mesh>))}
+            {[-1.75,1.75].map(x=><group key={x} position={[x,0,-.55]}>
+                {[0,.29,.60].map(z=><mesh key={z} position={[0,0,z]} material={mat.black}><boxGeometry args={[.009,.045,.17]} /></mesh>)}
+            </group>)}
+        </group>
+    </group>;
 }

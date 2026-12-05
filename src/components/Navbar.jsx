@@ -101,7 +101,7 @@ export default function Navbar() {
                             initial={{ opacity: 0, y: -10 }}
                             animate={{ opacity: 1, y: 0 }}
                             exit={{ opacity: 0, y: -10 }}
-                            className="absolute top-20 left-0 right-0 bg-[#F5F1E8] border-b border-[#D8D4CC] flex flex-col items-center py-8 gap-5 md:hidden shadow-lg z-40"
+                            className="mobile-nav-panel absolute top-20 left-0 right-0 bg-[#F5F1E8] border-b border-[#D8D4CC] flex flex-col items-center py-8 gap-5 md:hidden shadow-lg z-40"
                         >
                             {links.map((link) => (
                                 <a

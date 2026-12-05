@@ -12,7 +12,7 @@ class LaptopSceneBoundary extends Component {
     render() { return this.state.failed ? <SceneFallback /> : this.props.children; }
 }
 
-export default function PortfolioCanvas({ className = "", progressRef }) {
+export default function PortfolioCanvas({ className = "", progressRef, fullscreenRef }) {
     const containerRef = useRef(null);
     const [isVisible, setIsVisible] = useState(true);
     const hasWebGL = useWebGL();
@@ -52,11 +52,11 @@ export default function PortfolioCanvas({ className = "", progressRef }) {
         >
             <LaptopSceneBoundary>
             <Canvas fallback={<SceneFallback />}
-                camera={{ position: [0, 0.1, 6.45], fov: 40 }}
+                camera={{ position: [0, .6, 8], fov: 40 }}
                 // Active continuous rendering when in viewport; completely stopped when off-screen
                 frameloop={isVisible ? (reducedMotion ? "demand" : "always") : "never"}
                 shadows
-                dpr={[1, Math.min(typeof window !== "undefined" ? window.devicePixelRatio : 1, 1.5)]}
+                dpr={[1, Math.min(typeof window !== "undefined" ? window.devicePixelRatio : 1, 1.35)]}
                 gl={{
                     antialias: true,
                     alpha: true,
@@ -65,7 +65,7 @@ export default function PortfolioCanvas({ className = "", progressRef }) {
                 }}
             >
                 <SceneLighting progressRef={progressRef} reducedMotion={reducedMotion} />
-                <OrbitalCore reducedMotion={reducedMotion} progressRef={progressRef} />
+                <OrbitalCore reducedMotion={reducedMotion} progressRef={progressRef} fullscreenRef={fullscreenRef} />
             </Canvas>
             </LaptopSceneBoundary>
         </div>

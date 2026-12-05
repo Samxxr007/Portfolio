@@ -426,3 +426,58 @@
 
 /* A keyboard-focused project capture is always fully visible. */
 #projects .case-scroll-reveal:focus-within { opacity:1 !important; }
+
+/* Immersive MacBook reconstruction: one full viewport canvas, one natural
+   scroll runway. No scroll hijack or forced snapping of the document. */
+#home .workstation-scene-title { display:none; }
+#home .workstation-inspect__parts { transform:none; transition:opacity .18s; }
+#home .scene-fallback__orbit { display:none; }
+#home .scene-fallback__artifact { width:min(72%,540px); }
+@media(min-height:560px) and (prefers-reduced-motion:no-preference) {
+  .portfolio-story > #home.orbital-hero { height:calc(100svh + clamp(680px,105svh,1050px)) !important; min-height:0 !important; padding:0 !important; }
+  .portfolio-story > #home.orbital-hero .orbital-hero__inner { position:sticky !important; top:0 !important; height:100svh; min-height:0 !important; padding-top:clamp(78px,10vh,104px) !important; padding-bottom:14px !important; }
+  .portfolio-story > #home.orbital-hero .orbital-hero__composition { position:static; flex:1 1 auto; min-height:0; padding-bottom:0; }
+  .portfolio-story > #home.orbital-hero .orbital-hero__artwork { position:absolute !important; inset:0 auto auto 50% !important; transform:translateX(-50%) !important; width:100vw !important; height:100svh !important; max-width:none !important; max-height:none !important; margin:0 !important; z-index:1; pointer-events:none; filter:none; }
+  #home .orbital-hero__copy { transition:opacity .28s ease; }
+  #home:not([data-stage=opening]) .orbital-hero__copy { opacity:0; pointer-events:none; visibility:hidden; }
+  #home[data-stage=opening] .orbital-hero__title { opacity:1; }
+  #home .orbital-hero__eyebrow { position:relative; z-index:3; transition:opacity .25s; }
+  #home:not([data-stage=opening]) .orbital-hero__eyebrow { opacity:0; }
+  #home .orbital-hero__footer { z-index:3; position:relative; transition:opacity .25s; }
+  #home:not([data-stage=opening]) .orbital-hero__footer { opacity:0; pointer-events:none; visibility:hidden; }
+  .portfolio-story > #home.orbital-hero .orbital-hero__artwork-caption { top:16% !important; left:54% !important; right:5% !important; transition:opacity .2s; }
+  #home:not([data-stage=opening]) .orbital-hero__artwork-caption { opacity:0; }
+  #home .workstation-inspect { left:54%;right:5%;bottom:12%; }
+  #home:not([data-stage=opening]) .workstation-inspect { left:max(5vw,24px);right:max(5vw,24px);bottom:4.5%; }
+  #home .workstation-scene-title { position:absolute; display:flex; left:5%;right:5%;top:12%; z-index:4; flex-direction:column; align-items:flex-start; gap:6px; color:#f5f1e8; opacity:0; transition:opacity .28s; pointer-events:none; }
+  #home:not([data-stage=opening]) .workstation-scene-title { opacity:1; }
+  #home .workstation-scene-title > span,#home .workstation-scene-title small { font:10px var(--font-mono); letter-spacing:.12em; color:#cfc6bb !important; }
+  #home .workstation-scene-title strong { font:700 clamp(30px,4.6vw,72px)/.95 var(--font-display); letter-spacing:-.065em; color:#f5f1e8 !important; }
+  #home .workstation-scene-title strong span { color:#ff4f2b !important; }
+  #home .workstation-inspect__caption { font-size:9px; }
+  .portfolio-story > #home.orbital-hero .scene-fallback__artifact { animation:none; transform:translateX(24vw) rotateY(-15deg); }
+  .portfolio-story > #home.orbital-hero:not([data-stage=opening]) .scene-fallback__artifact { transform:rotateY(-8deg); width:min(76%,660px); }
+}
+@media(max-width:700px) and (min-height:560px) and (prefers-reduced-motion:no-preference) {
+  .portfolio-story > #home.orbital-hero .orbital-hero__inner { padding-top:77px !important; }
+  .portfolio-story > #home.orbital-hero .orbital-hero__composition { display:block; flex:1; }
+  .portfolio-story > #home.orbital-hero .orbital-hero__copy { padding:0; }
+  .portfolio-story > #home.orbital-hero .orbital-hero__eyebrow { margin-bottom:12px; }
+  .portfolio-story > #home.orbital-hero .orbital-hero__title { font-size:clamp(2.3rem,10.8vw,3.5rem) !important; line-height:.88 !important; }
+  .portfolio-story > #home.orbital-hero .orbital-hero__support { margin-top:14px !important; gap:12px; }
+  .portfolio-story > #home.orbital-hero .orbital-hero__description { font-size:13px; max-width:100%; }
+  .portfolio-story > #home.orbital-hero .orbital-hero__button { min-height:35px; font-size:10px; }
+  .portfolio-story > #home.orbital-hero .orbital-hero__artwork-caption { top:55% !important; left:6% !important;right:6% !important; font-size:8px; }
+  #home .workstation-inspect { left:6%;right:6%;bottom:7%; }
+  #home:not([data-stage=opening]) .workstation-inspect { left:6%;right:6%;bottom:4%; }
+  #home .workstation-scene-title { top:12%; left:6%;right:6%; }
+  #home .workstation-scene-title strong { font-size:34px; }
+  #home .workstation-scene-title > span,#home .workstation-scene-title small { font-size:8px; }
+  #home .workstation-inspect__caption,#home .workstation-inspect__parts { font-size:7px; }
+  #home .orbital-hero__footer { min-height:30px; font-size:7px; }
+  .portfolio-story > #home.orbital-hero .scene-fallback__artifact { transform:translateY(22vh) rotateY(-15deg); width:65%; }
+  .portfolio-story > #home.orbital-hero:not([data-stage=opening]) .scene-fallback__artifact { transform:scale(.95); width:80%; }
+}
+@media(prefers-reduced-motion:reduce) { #home .workstation-scene-title { display:none; } }
+header .mobile-nav-panel a { color:#151515 !important; }
+header .mobile-nav-panel a:hover { color:#b73920 !important; }

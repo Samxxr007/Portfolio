@@ -1,33 +1,25 @@
-import { useRef } from "react";
-import { useFrame } from "@react-three/fiber";
+import { useEffect } from "react";
+import { useThree } from "@react-three/fiber";
 import * as THREE from "three";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 
-export default function SceneLighting({ progressRef, reducedMotion }) {
-    const key = useRef(null);
-    const rim = useRef(null);
-    useFrame((_, delta) => {
-        const p = reducedMotion ? 0 : progressRef?.current ?? 0;
-        const dt = Math.min(delta,.05);
-        if (key.current) {
-            key.current.position.x = THREE.MathUtils.damp(key.current.position.x, 4 - 2.7*p, 5, dt);
-            key.current.intensity = THREE.MathUtils.damp(key.current.intensity, 2.5 + .6*p, 5, dt);
-        }
-        if (rim.current) rim.current.intensity = THREE.MathUtils.damp(rim.current.intensity, 4 + 3*p, 5, dt);
-    });
-    return (
-        <>
-            <ambientLight intensity={.64} color="#F5F1E8" />
-            <directionalLight ref={key} position={[4,6,5]} intensity={2.5} color="#FFFFFF" castShadow
-                shadow-mapSize={[1024,1024]} shadow-camera-left={-4} shadow-camera-right={4}
-                shadow-camera-top={4} shadow-camera-bottom={-4} shadow-camera-near={.5}
-                shadow-camera-far={15} shadow-bias={-.0002} shadow-normalBias={.035} />
-            <directionalLight position={[-4,2,3]} intensity={.95} color="#C9DFFF" />
-            <pointLight ref={rim} position={[-3,2.5,-2]} intensity={4} distance={12} decay={2} color="#FF4F2B" />
-            <directionalLight position={[0,4,6]} intensity={.5} color="#FFFFFF" />
-            <mesh position={[0,-2.05,0]} rotation={[-Math.PI/2,0,0]} receiveShadow>
-                <planeGeometry args={[9,9]} />
-                <shadowMaterial transparent opacity={.33} depthWrite={false} />
-            </mesh>
-        </>
-    );
+export default function SceneLighting() {
+    const get = useThree(state => state.get);
+    useEffect(() => {
+        const { gl, scene } = get();
+        const room = new RoomEnvironment();
+        const pmrem = new THREE.PMREMGenerator(gl);
+        const target = pmrem.fromScene(room, .04);
+        const old = scene.environment;
+        scene.environment = target.texture;
+        scene.environmentIntensity = 1;
+        return () => { scene.environment = old; target.dispose(); room.dispose(); pmrem.dispose(); };
+    }, [get]);
+    return <>
+        <ambientLight intensity={.6} color="#f1f3ff" />
+        <directionalLight position={[3,6,5]} intensity={2.8} color="#ffffff" />
+        <directionalLight position={[-5,2,4]} intensity={1.4} color="#c3d8ff" />
+        <directionalLight position={[2,2,-5]} intensity={2.5} color="#ffc6a5" />
+        <directionalLight position={[0,-3,3]} intensity={.45} color="#ffffff" />
+    </>;
 }
