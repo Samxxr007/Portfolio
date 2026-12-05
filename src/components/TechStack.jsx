@@ -1,7 +1,10 @@
+import { lazy, Suspense } from "react";
 import { Code2, Layout, Database, Terminal, Cpu, Globe } from "lucide-react";
 import LottieMark from "./LottieMark";
 import { orbitalCompassLottie } from "../data/lottieAnimations";
 import { useReducedMotion } from "../hooks/useReducedMotion";
+
+const CinematicStage = lazy(() => import("./scene/CinematicStage"));
 
 const skillGroups = [
     {
@@ -48,6 +51,7 @@ export default function TechStack() {
                         <h2 className="chapter-heading">TOOLS FOR<br /><em>MAKING IDEAS REAL.</em></h2>
                     </div>
                     <div className="skills-heading-side">
+                        <Suspense fallback={null}><CinematicStage mode="skills" className="cinema-skill-art" /></Suspense>
                         <LottieMark animationData={orbitalCompassLottie} still={reducedMotion} className="lottie-compass" />
                         <p className="chapter-intro">
                             A flexible toolkit across product interfaces, backend infrastructure, and applied AI.

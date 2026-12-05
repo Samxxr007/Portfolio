@@ -1,15 +1,16 @@
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { AnimatePresence, motion as Motion } from "framer-motion";
 import { ArrowDownRight, ArrowLeft, ArrowRight, ArrowUpRight, ChevronDown, ChevronUp, Github, ScanEye } from "lucide-react";
-import { Swiper, SwiperSlide } from "swiper/react";
-import { A11y, Keyboard, Navigation, Pagination } from "swiper/modules";
-import "swiper/css";
-import "swiper/css/navigation";
-import "swiper/css/pagination";
 import ProjectSpecsModal from "./ProjectSpecsModal";
+import { useReducedMotion } from "../hooks/useReducedMotion";
 import { projects, categories } from "../data/projects";
 
+const CinematicStage = lazy(() => import("./scene/CinematicStage"));
+const sceneLabels = { indiax: "Molecular intelligence", roadguard: "Spatial detection", fishconnect: "Ocean intelligence", autoship: "Deployment systems" };
+
 export default function Projects() {
+    const reducedMotion = useReducedMotion();
+    const [featuredIndex, setFeaturedIndex] = useState(0);
     const [activeTab, setActiveTab] = useState("All");
     const [selectedProject, setSelectedProject] = useState(null);
     const [isArchiveOpen, setIsArchiveOpen] = useState(false);
@@ -34,69 +35,45 @@ export default function Projects() {
                     </div>
                 </div>
 
-                <div className="projects-swiper-header">
-                    <span className="chapter-label">FEATURED DECK · SWIPE OR NAVIGATE</span>
-                    <div className="projects-swiper-nav">
-                        <button type="button" className="projects-swiper-prev" aria-label="Previous featured project"><ArrowLeft size={17} /></button>
-                        <button type="button" className="projects-swiper-next" aria-label="Next featured project"><ArrowRight size={17} /></button>
-                    </div>
-                </div>
-
-                <Swiper
-                    modules={[Navigation, Pagination, Keyboard, A11y]}
-                    navigation={{ prevEl: ".projects-swiper-prev", nextEl: ".projects-swiper-next" }}
-                    pagination={{ clickable: true }}
-                    keyboard={{ enabled: true }}
-                    slidesPerView={1.08}
-                    spaceBetween={18}
-                    breakpoints={{
-                        768: { slidesPerView: 1.55, spaceBetween: 22 },
-                        1120: { slidesPerView: 2.15, spaceBetween: 26 },
-                    }}
-                    className="projects-swiper"
-                    aria-label="Featured projects carousel"
-                >
-                    {featuredProjects.map((project, index) => (
-                        <SwiperSlide key={project.id}>
-                            <article className="project-feature-card">
-                                <div className="project-feature-card__top">
-                                    <span className="project-feature-index-badge">0{index + 1}</span>
-                                    <div className="project-feature-meta">
-                                        <span>{project.category}</span>
-                                        <span>{project.status}</span>
-                                    </div>
-                                </div>
-                                <div className="project-feature-body">
+                {featuredProjects.length > 0 && (() => {
+                    const project = featuredProjects[featuredIndex];
+                    const select = offset => setFeaturedIndex(i => (i + offset + featuredProjects.length) % featuredProjects.length);
+                    return <div className="cinema-gallery" aria-label="Featured project exhibition">
+                        <div className="cinema-gallery__rail">
+                            <span>SPATIAL EXHIBITION / {String(featuredIndex + 1).padStart(2, "0")}</span>
+                            <div className="projects-swiper-nav">
+                                <button type="button" aria-label="Previous featured project" onClick={() => select(-1)}><ArrowLeft size={17} /></button>
+                                <button type="button" aria-label="Next featured project" onClick={() => select(1)}><ArrowRight size={17} /></button>
+                            </div>
+                        </div>
+                        <div className="cinema-gallery__stage">
+                            <div className="cinema-gallery__visual">
+                                <Suspense fallback={<div className="cinema-loading-orbit" />}><CinematicStage mode={project.id} /></Suspense>
+                                <span className="cinema-gallery__label">CONCEPTUAL 3D STUDY / {sceneLabels[project.id] || "System architecture"}</span>
+                                <span className="cinema-gallery__number" aria-hidden="true">{String(featuredIndex + 1).padStart(2, "0")}</span>
+                            </div>
+                            <AnimatePresence mode="wait" initial={false}>
+                                <Motion.article key={project.id} className="cinema-gallery__copy" initial={reducedMotion ? false : { opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={reducedMotion ? { opacity: 1 } : { opacity: 0, y: -12 }} transition={{ duration: reducedMotion ? 0 : .24 }} aria-live="polite">
+                                    <div className="project-feature-meta"><span>{project.category}</span><span>{project.status}</span></div>
                                     <h3>{project.title}<span className="project-period">.</span></h3>
                                     <p className="project-feature-description">{project.description}</p>
-                                    <div className="project-feature-tags">
-                                        {project.tags.slice(0, 5).map((tag) => <span key={tag}>{tag}</span>)}
-                                    </div>
-                                </div>
-                                <div className="project-feature-card__bottom">
+                                    <div className="project-feature-tags">{project.tags.map(tag => <span key={tag}>{tag}</span>)}</div>
                                     <span className="project-feature-metric">{project.metric}</span>
                                     <div className="project-feature-card__actions">
-                                        <button className="project-detail-link" type="button" onClick={() => setSelectedProject(project)}>
-                                            <ScanEye size={15} aria-hidden="true" /> Technical notes
-                                        </button>
+                                        <button className="project-detail-link" type="button" onClick={() => setSelectedProject(project)}><ScanEye size={15} aria-hidden="true" /> Technical notes</button>
                                         <div className="project-feature-links">
-                                            {project.github && (
-                                                <a href={project.github} target="_blank" rel="noopener noreferrer" aria-label={`${project.title} source code`}>
-                                                    <Github size={16} aria-hidden="true" /> Source
-                                                </a>
-                                            )}
-                                            {project.deploy && (
-                                                <a href={project.deploy} target="_blank" rel="noopener noreferrer">
-                                                    Live build <ArrowUpRight size={15} aria-hidden="true" />
-                                                </a>
-                                            )}
+                                            {project.github && <a href={project.github} target="_blank" rel="noopener noreferrer" aria-label={`${project.title} source code`}><Github size={16} aria-hidden="true" /> Source</a>}
+                                            {project.deploy && <a href={project.deploy} target="_blank" rel="noopener noreferrer">Live build <ArrowUpRight size={15} aria-hidden="true" /></a>}
                                         </div>
                                     </div>
-                                </div>
-                            </article>
-                        </SwiperSlide>
-                    ))}
-                </Swiper>
+                                </Motion.article>
+                            </AnimatePresence>
+                        </div>
+                        <div className="cinema-gallery__index" aria-label="Choose a project">
+                            {featuredProjects.map((item, index) => <button key={item.id} type="button" aria-pressed={index === featuredIndex} onClick={() => setFeaturedIndex(index)}><span>0{index + 1}</span><strong>{item.title}</strong><ArrowUpRight size={14} aria-hidden="true" /></button>)}
+                        </div>
+                    </div>;
+                })()}
 
                 <div className="project-archive">
                     <div className="project-archive-intro">

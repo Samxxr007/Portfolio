@@ -11,7 +11,7 @@ import Projects from "./components/Projects";
 import Certificates from "./components/Certificates";
 import Contact from "./components/Contact";
 import Preloader from "./components/Preloader";
-import DynamicBackground from "./components/DynamicBackground";
+import ChapterMeter from "./components/ChapterMeter";
 import { ThemeProvider } from "./context/ThemeContext";
 import ClickSpark from "./components/ClickSpark";
 import { useReducedMotion } from "./hooks/useReducedMotion";
@@ -50,8 +50,8 @@ export default function App() {
           },
         });
         entrance.fromTo(title, {
-          x: (index % 2 ? 1 : -1) * (desktop ? 90 : 19),
-          y: desktop ? 68 : 26, rotationX: desktop ? -24 : -5,
+          x: (index % 2 ? 1 : -1) * (desktop ? 115 : 19),
+          y: desktop ? 110 : 32, rotationX: desktop ? -32 : -5,
           transformPerspective: 900, transformOrigin: "left bottom",
         }, { x: 0, y: 0, rotationX: 0 }, 0);
         const emphasis = title.querySelector("em, .contact-outline-word");
@@ -62,10 +62,10 @@ export default function App() {
         if (kicker) entrance.fromTo(kicker, { y: -12 }, { y: 0 }, 0);
 
         const layers = chapter.querySelectorAll(
-          ".about-focus-row, .skills-index-row, .experience-entry, .projects-swiper, .credential-stage, .contact-finale__orbit"
+          ".about-focus-row, .skills-index-row, .experience-entry, .cinema-gallery__visual, .credential-stage, .contact-finale__orbit"
         );
         layers.forEach(layer => {
-          gsap.fromTo(layer, { y: desktop ? 33 : 13, scale: desktop ? 0.975 : 1 }, {
+          gsap.fromTo(layer, { y: desktop ? 62 : 13, scale: desktop ? 0.94 : 1 }, {
             y: 0, scale: 1, ease: "none", transformOrigin: "left center",
             scrollTrigger: { trigger: layer, start: "top 98%", end: "top 58%", scrub: true },
           });
@@ -106,7 +106,7 @@ export default function App() {
               transition={{ duration: 0.65, ease: [0.76, 0, 0.24, 1] }}
               className="min-h-screen text-[#151515] bg-[#F5F1E8] font-sans selection:bg-[#FF4F2B]/20 selection:text-[#151515]"
             >
-              <DynamicBackground />
+              <ChapterMeter />
               <Navbar />
               <main ref={setStory} className="portfolio-story flex flex-col items-center w-full">
                 <Hero />

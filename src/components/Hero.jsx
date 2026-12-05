@@ -1,12 +1,13 @@
-import { useState, useRef, useEffect } from "react";
+import { lazy, Suspense, useState, useRef, useEffect } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ArrowDown } from "lucide-react";
-import HeroSplineStage from "./HeroSplineStage";
 import LottieMark from "./LottieMark";
 import { signalPulseLottie, scrollWaveLottie } from "../data/lottieAnimations";
 import ResumeModal from "./ResumeModal";
 import { useReducedMotion } from "../hooks/useReducedMotion";
+
+const CinematicStage = lazy(() => import("./scene/CinematicStage"));
 
 if (typeof window !== "undefined") {
     gsap.registerPlugin(ScrollTrigger);
@@ -14,44 +15,19 @@ if (typeof window !== "undefined") {
 
 export default function Hero() {
     const [isResumeOpen, setIsResumeOpen] = useState(false);
-    const [shouldLoadScene, setShouldLoadScene] = useState(false);
     const reducedMotion = useReducedMotion();
-    const scrollProgressRef = useRef(0);
     const heroRef = useRef(null);
     const lineOneRef = useRef(null);
     const lineTwoRef = useRef(null);
     const lineThreeRef = useRef(null);
     const artworkRef = useRef(null);
 
-    // Defer Three.js evaluation until the browser is idle; the CSS fallback paints immediately.
-    useEffect(() => {
-        if (reducedMotion) return undefined;
-
-        let idleId = null;
-        let timeoutId = null;
-        const enableScene = () => setShouldLoadScene(true);
-
-        if (typeof window.requestIdleCallback === "function") {
-            idleId = window.requestIdleCallback(enableScene, { timeout: 350 });
-        } else {
-            timeoutId = window.setTimeout(enableScene, 120);
-        }
-
-        return () => {
-            if (idleId !== null && typeof window.cancelIdleCallback === "function") {
-                window.cancelIdleCallback(idleId);
-            }
-            if (timeoutId !== null) window.clearTimeout(timeoutId);
-        };
-    }, [reducedMotion]);
-
-    // Pin the opening as a scroll-controlled scene. Only this component controls
+    // Animate the opening as a scroll-controlled scene. Only this component controls
     // the hero's transforms; App.jsx animates the chapters below it.
     useEffect(() => {
         if (reducedMotion || !heroRef.current) return undefined;
 
         const hero = heroRef.current;
-        scrollProgressRef.current = 0;
 
         const context = gsap.context(() => {
             // Small entrance details are independent from the scroll-controlled title/object.
@@ -70,14 +46,12 @@ export default function Hero() {
                         trigger: hero, start: "top top",
                         end: "bottom top",
                         scrub: true, invalidateOnRefresh: true,
-                        onUpdate: self => { scrollProgressRef.current = self.progress; },
-                        onRefresh: self => { scrollProgressRef.current = self.progress; },
                     },
                 });
                 scene
-                    .to(lineOneRef.current, { xPercent: wide ? -10 : -4, yPercent: -8 }, 0)
-                    .to(lineTwoRef.current, { xPercent: wide ? 8 : 3, yPercent: -2 }, 0)
-                    .to(lineThreeRef.current, { xPercent: wide ? -5 : -2, yPercent: 4 }, 0)
+                    .to(lineOneRef.current, { xPercent: wide ? -15 : -4, yPercent: -8 }, 0)
+                    .to(lineTwoRef.current, { xPercent: wide ? 13 : 3, yPercent: -2 }, 0)
+                    .to(lineThreeRef.current, { xPercent: wide ? -12 : -2, yPercent: 4 }, 0)
                     .to(artworkRef.current, {
                         scale: wide ? 0.96 : 0.98, xPercent: 0,
                         yPercent: wide ? -3 : -2, rotation: wide ? -2 : -1,
@@ -91,7 +65,6 @@ export default function Hero() {
 
         return () => {
             window.cancelAnimationFrame(refreshId);
-            scrollProgressRef.current = 0;
             context.revert();
         };
     }, [reducedMotion]);
@@ -147,22 +120,19 @@ export default function Hero() {
 
                         <div ref={artworkRef} className="orbital-hero__artwork" aria-hidden="true">
                             <div className="orbital-hero__artwork-caption">
-                                <span>STUDY NO. 001</span>
-                                <span>FORM / MOTION</span>
+                                <span>ORBITAL ARCHIVE / 001</span>
+                                <span>SYSTEMS IN MOTION</span>
                             </div>
-                            <HeroSplineStage
-                                shouldLoadScene={shouldLoadScene}
-                                reducedMotion={reducedMotion}
-                                scrollProgressRef={scrollProgressRef}
-                                className="h-full w-full"
-                            />
-                            <div className="orbital-hero__artwork-index">OA—01</div>
+                            <Suspense fallback={<div className="cinema-loading-orbit" />}>
+                                <CinematicStage mode="hero" />
+                            </Suspense>
+                            <div className="orbital-hero__artwork-index">01 / 07</div>
                         </div>
                     </div>
 
                     <div className="orbital-hero__footer">
                         <span>CHENNAI, INDIA</span>
-                        <a href="#projects" className="orbital-hero__scroll-cue" onClick={(event) => { event.preventDefault(); handleScrollToArchive(); }}>
+                        <a href="#about" className="orbital-hero__scroll-cue">
                             <LottieMark animationData={scrollWaveLottie} still={reducedMotion} className="lottie-scroll" />
                             <span>SCROLL TO EXPLORE <span aria-hidden="true">↓</span></span>
                         </a>

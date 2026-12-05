@@ -1,0 +1,88 @@
+/* Cinematic direction — unboxed spatial artwork, chapter-scale typography,
+   and an interactive exhibition. Existing editorial palette is retained. */
+.cinema-stage { width:100%; height:100%; min-height:0; position:relative; isolation:isolate; pointer-events:none; }
+.cinema-stage canvas { position:relative; z-index:1; display:block; }
+.cinema-stage__glow { position:absolute; inset:4%; background:radial-gradient(ellipse at 52% 48%, color-mix(in srgb, var(--scene-accent) 16%, transparent), transparent 65%); }
+.cinema-fallback { position:absolute; inset:0; width:100%; height:100%; padding:6%; }
+.cinema-loading-orbit { position:absolute; inset:15%; border:1px solid #9995; border-radius:50%; transform:rotate(-28deg) scaleY(.75); }
+.portfolio-story > #home.orbital-hero { background:radial-gradient(ellipse at 73% 43%, #33251e 0%, #161513 40%, #101010 75%) !important; }
+.portfolio-story > #home.orbital-hero .orbital-hero__inner { width:min(100% - 10vw, 1680px); }
+.portfolio-story > #home.orbital-hero .orbital-hero__composition { grid-template-columns:minmax(0, 1fr) minmax(0, 1fr) !important; gap:0 !important; }
+.portfolio-story > #home.orbital-hero .orbital-hero__title { font-size:clamp(4rem, 8.8vw, 10rem) !important; line-height:.82 !important; letter-spacing:-.086em !important; }
+.portfolio-story > #home.orbital-hero .orbital-hero__artwork { width:100% !important; height:clamp(390px, 52vw, 790px) !important; max-height:75svh; overflow:visible !important; border:none !important; background:none !important; }
+.portfolio-story > #home.orbital-hero .orbital-hero__artwork::before { display:none; }
+.portfolio-story > #home.orbital-hero .orbital-hero__artwork-caption { top:4% !important; left:4% !important; right:4% !important; }
+.portfolio-story > #home.orbital-hero .orbital-hero__artwork-index { right:2% !important; bottom:4% !important; font-size:clamp(.8rem,1.3vw,1.3rem) !important; font-family:var(--font-mono); letter-spacing:.12em; }
+.portfolio-story > #home.orbital-hero .orbital-hero__support { grid-template-columns:1fr !important; gap:18px; }
+.portfolio-story > #home.orbital-hero .orbital-hero__description { max-width:430px; font-size:clamp(15px,1.2vw,18px); }
+.portfolio-story > .story-chapter:not(#home) { padding-block:clamp(72px,9vw,148px) !important; position:relative; }
+.portfolio-story > .story-chapter .chapter-heading { font-size:clamp(3rem,6.3vw,7.2rem) !important; letter-spacing:-.07em !important; line-height:.9 !important; }
+.portfolio-story > .story-chapter .chapter-shell { position:relative; z-index:1; }
+.portfolio-story > #about { background:radial-gradient(ellipse at 95% 0%,#e6d5c6,transparent 48%), #f5f1e8 !important; }
+.portfolio-story > #skills { background:radial-gradient(ellipse at 78% 5%,#3a241b,transparent 45%), #151513 !important; }
+.portfolio-story > #experience { background:linear-gradient(115deg,#f5f1e8,#eae5d9) !important; }
+.portfolio-story > #projects { background:radial-gradient(ellipse at 30% 35%,#262820,transparent 60%),#111110 !important; }
+.portfolio-story > #certificates { background:linear-gradient(135deg,#f5f1e8,#e4ded1) !important; }
+.portfolio-story > #contact { background:radial-gradient(ellipse at 80% 16%,#3c271e,transparent 55%),#151513 !important; }
+.cinema-skill-art { height:clamp(170px,23vw,320px); width:100%; }
+.skills-heading-side .lottie-compass { display:none; }
+.cinema-gallery { margin:clamp(26px,4vw,64px) 0; }
+.cinema-gallery__rail { display:flex; justify-content:space-between; align-items:center; padding:14px 0; border-block:1px solid #f5f1e826; font:10px var(--font-mono); letter-spacing:.12em; color:#b5b0a5; }
+.cinema-gallery__stage { display:grid; grid-template-columns:1.1fr .9fr; align-items:center; gap:clamp(16px,4vw,60px); min-height:clamp(400px,42vw,650px); }
+.cinema-gallery__visual { min-width:0; position:relative; height:clamp(380px,44vw,650px); isolation:isolate; }
+.cinema-gallery__label { position:absolute; z-index:2; bottom:18px; left:0; font:10px var(--font-mono); color:#c3bdb0; text-transform:uppercase; letter-spacing:.1em; }
+.cinema-gallery__number { position:absolute; z-index:-1; font:700 clamp(110px,23vw,360px)/.8 var(--font-display); letter-spacing:-.13em; color:#ffffff09; top:12%; left:0; }
+.cinema-gallery__copy { min-width:0; padding-block:28px; display:flex; flex-direction:column; align-items:flex-start; gap:18px; }
+.cinema-gallery__copy h3 { font:700 clamp(2.4rem,4.5vw,5.6rem)/.94 var(--font-display); letter-spacing:-.075em; color:#f5f1e8; overflow-wrap:anywhere; margin:0; }
+.cinema-gallery__copy .project-feature-description { font-size:clamp(14px,1.2vw,17px); line-height:1.7; margin:0; }
+.cinema-gallery__copy .project-feature-card__actions { width:100%; padding-top:16px; border-top:1px solid #f5f1e82b; }
+.cinema-gallery__index { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); border-top:1px solid #f5f1e82b; border-bottom:1px solid #f5f1e82b; }
+.cinema-gallery__index button { text-align:left; min-height:76px; padding:14px 12px; color:#f5f1e8; display:grid; grid-template-columns:auto 1fr auto; align-items:center; gap:10px; border-right:1px solid #f5f1e82b; border-top:2px solid transparent; transition:background .2s,border-color .2s; }
+.cinema-gallery__index button:last-child { border-right:0; }
+.cinema-gallery__index button[aria-pressed=true] { background:#f5f1e810; border-top-color:#ff4f2b; }
+.cinema-gallery__index button:hover { background:#f5f1e81c; }
+.cinema-gallery__index button span { color:#ff4f2b; font:10px var(--font-mono); }
+.cinema-gallery__index button strong { font-size:12px; line-height:1.3; overflow-wrap:anywhere; }
+.portfolio-story > #contact .contact-finale__orbit { width:min(100%, 470px); aspect-ratio:1; border:0; background:none; }
+.contact-finale__orbit .cinema-stage { position:absolute; inset:0; }
+.cinema-chapter-meter { position:fixed; z-index:35; right:12px; top:50%; transform:translateY(-50%); display:flex; flex-direction:column; gap:7px; align-items:center; mix-blend-mode:difference; }
+.cinema-chapter-meter a { width:24px; height:18px; display:grid; place-items:center; }
+.cinema-chapter-meter a::after { content:""; width:5px; height:5px; border-radius:50%; background:#fff; opacity:.45; transition:transform .25s,opacity .25s; }
+.cinema-chapter-meter a[aria-current=true]::after { opacity:1; transform:scale(1.9); }
+.cinema-chapter-meter a:focus-visible { outline:1px solid white; }
+@media(max-width:1024px) {
+  .portfolio-story > #home.orbital-hero .orbital-hero__title { font-size:clamp(3.6rem,8.3vw,6.5rem) !important; }
+  .cinema-gallery__index { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media(max-width:700px) {
+  .portfolio-story > #home.orbital-hero .orbital-hero__inner { width:calc(100% - 36px); }
+  .portfolio-story > #home.orbital-hero .orbital-hero__title { font-size:clamp(3rem,13.8vw,6rem) !important; }
+  .portfolio-story > #home.orbital-hero .orbital-hero__artwork { width:100% !important; height:clamp(290px,90vw,460px) !important; max-height:none; }
+  .portfolio-story > .story-chapter:not(#home) { padding-block:clamp(54px,12vw,90px) !important; }
+  .portfolio-story > .story-chapter .chapter-heading { font-size:clamp(2.35rem,9.7vw,4rem) !important; }
+  .cinema-gallery__stage { grid-template-columns:1fr; gap:0; min-height:0; }
+  .cinema-gallery__visual { height:clamp(280px,90vw,420px); }
+  .cinema-gallery__copy { padding:10px 0 28px; }
+  .cinema-gallery__index button { min-height:66px; padding:9px; gap:6px; }
+  .cinema-gallery__index button strong { font-size:11px; }
+  .cinema-chapter-meter { display:none; }
+  .cinema-skill-art { height:220px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  html { scroll-behavior:auto; }
+  .cinema-chapter-meter a::after { transition:none; }
+}
+/* Final scoped overrides beat the previous chapter-specific typography rules. */
+.portfolio-story > .story-chapter:not(#home) :is(.chapter-heading,.about-heading,.credential-title,.contact-title) {
+  font-size:clamp(3rem,6.1vw,7rem) !important;
+  line-height:.92 !important; letter-spacing:-.065em !important;
+}
+.portfolio-story > section#home.orbital-hero { background:radial-gradient(ellipse at 73% 43%, #33251e 0%, #161513 40%, #101010 75%) !important; }
+.portfolio-story > #projects .cinema-gallery__copy .project-period,
+.portfolio-story > #projects .cinema-gallery__index button span { color:#ff4f2b !important; }
+.portfolio-story > #projects .cinema-gallery__label { color:#c3bdb0 !important; }
+.portfolio-story > #projects .cinema-gallery__number { color:#ffffff09 !important; }
+.portfolio-story > #projects .cinema-gallery__rail > span { color:#b5b0a5 !important; }
+@media(max-width:700px) {
+  .portfolio-story > .story-chapter:not(#home) :is(.chapter-heading,.about-heading,.credential-title,.contact-title) { font-size:clamp(2.35rem,9.2vw,4rem) !important; }
+}
