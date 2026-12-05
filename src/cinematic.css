@@ -522,3 +522,6 @@ header .mobile-nav-panel a:hover { color:#b73920 !important; }
 .portfolio-story > #contact.story-chapter { background:#343d46 !important; }
 .portfolio-story > #contact.story-chapter :is(.contact-finale__form-wrap,.contact-note-form input,.contact-note-form textarea) { background:#3e4954; }
 .story-footer { background:#343d46 !important; }
+/* Explicit component selectors beat the older dark-chapter heading rules. */
+.portfolio-story > section:is(#about,#experience).story-chapter :is(.chapter-heading,.about-focus-row h3,.experience-entry-main h3) { color:#222b32 !important; }
+.portfolio-story > section:is(#about,#experience).story-chapter .chapter-heading em { color:#ac3921 !important; }
