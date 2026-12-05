@@ -34,18 +34,24 @@ export default function Hero() {
         media.add({ wide: "(min-height: 560px)", compact: "(max-height: 559px)" }, ({ conditions }) => {
             const wide = conditions.wide;
             fullscreenRef.current = wide;
-            const update = (progress) => {
+            const update = (rawProgress) => {
+                const height = innerRef.current.offsetHeight;
+                const runway = Math.max(1, hero.offsetHeight - height);
+                const traveled = rawProgress * (runway + height);
+                const progress = wide ? Math.min(1, traveled / (runway / .68)) : rawProgress;
+                // Complete the camera move at the sticky release. Fade only
+                // while the following chapter physically replaces the frame.
+                const exit = wide ? Math.max(0, Math.min(1, (traveled - runway) / Math.max(1, height * .94))) : 0;
                 progressRef.current = progress;
                 hero.style.setProperty("--workstation-progress", progress.toFixed(4));
-                const exit = wide ? Math.max(0, Math.min(1, (progress - .69) / .31)) : 0;
                 hero.style.setProperty("--workstation-exit", exit.toFixed(4));
                 hero.style.setProperty("--workstation-wash", `${(exit * 100).toFixed(2)}%`);
-                hero.dataset.stage = progress < .09 ? "opening" : progress < .38 ? "unfolding" : progress < .69 ? "immersive" : progress < .98 ? "exiting" : "complete";
+                hero.dataset.stage = exit >= .999 ? "complete" : exit > .001 ? "exiting" : progress < .09 ? "opening" : progress < .38 ? "unfolding" : "immersive";
             };
             const trigger = ScrollTrigger.create({
                 trigger: wide ? hero : artwork,
                 start: wide ? "top top" : "top 78%",
-                end: wide ? () => "+=" + Math.max(1, hero.offsetHeight - innerRef.current.offsetHeight + innerRef.current.offsetHeight * .42) : "center 31%",
+                end: wide ? () => "+=" + Math.max(1, hero.offsetHeight) : "center 31%",
                 invalidateOnRefresh: true,
                 onUpdate: self => update(self.progress),
                 onRefresh: self => update(self.progress),
@@ -55,7 +61,7 @@ export default function Hero() {
                 scrollTrigger: {
                     trigger: wide ? hero : artwork,
                     start: wide ? "top top" : "top 92%",
-                    end: wide ? () => "+=" + Math.max(1, hero.offsetHeight - innerRef.current.offsetHeight + innerRef.current.offsetHeight * .42) : "center 25%",
+                    end: wide ? () => "+=" + Math.max(1, hero.offsetHeight) : "center 25%",
                     scrub: .2,
                     invalidateOnRefresh: true,
                 },
