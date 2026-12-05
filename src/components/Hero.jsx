@@ -19,56 +19,57 @@ export default function Hero() {
     const [isResumeOpen, setIsResumeOpen] = useState(false);
     const reducedMotion = useReducedMotion();
     const heroRef = useRef(null);
-    const lineOneRef = useRef(null);
-    const lineTwoRef = useRef(null);
-    const lineThreeRef = useRef(null);
+    const innerRef = useRef(null);
+    const progressRef = useRef(0);
     const artworkRef = useRef(null);
 
-    // Animate the opening as a scroll-controlled scene. Only this component controls
-    // the hero's transforms; App.jsx animates the chapters below it.
+    // A single shot of the same workstation, driven by a bounded scroll
+    // interval; no scroll hijacking, snapping, or pointer-controlled rotation.
     useEffect(() => {
-        if (reducedMotion || !heroRef.current) return undefined;
-
         const hero = heroRef.current;
-
-        const context = gsap.context(() => {
-            // Small entrance details are independent from the scroll-controlled title/object.
-            gsap.fromTo(
-                [".orbital-hero__artwork-caption", ".orbital-hero__artwork-index"],
-                { y: 14, autoAlpha: 0 },
-                { y: 0, autoAlpha: 1, duration: 0.9, stagger: 0.14, ease: "power3.out" }
-            );
-
-            const media = gsap.matchMedia();
-            media.add({ wide: "(min-width: 900px) and (min-height: 620px)", all: "all" }, ({ conditions }) => {
-                const wide = conditions.wide;
-                const scene = gsap.timeline({
-                    defaults: { ease: "none", duration: 1 },
-                    scrollTrigger: {
-                        trigger: hero, start: "top top",
-                        end: "bottom top",
-                        scrub: true, invalidateOnRefresh: true,
-                    },
-                });
-                scene
-                    .to(lineOneRef.current, { xPercent: wide ? -15 : -4, yPercent: -8 }, 0)
-                    .to(lineTwoRef.current, { xPercent: wide ? 13 : 3, yPercent: -2 }, 0)
-                    .to(lineThreeRef.current, { xPercent: wide ? -12 : -2, yPercent: 4 }, 0)
-                    .to(artworkRef.current, {
-                        scale: wide ? 0.96 : 0.98, xPercent: 0,
-                        yPercent: wide ? -3 : -2, rotation: wide ? -2 : -1,
-                    }, 0);
+        const artwork = artworkRef.current;
+        if (!hero || !artwork || reducedMotion) return undefined;
+        const media = gsap.matchMedia();
+        media.add({ wide: "(min-width: 1000px) and (min-height: 720px)", compact: "(max-width: 999px), (max-height: 719px)" }, ({ conditions }) => {
+            const wide = conditions.wide;
+            const update = (progress) => {
+                progressRef.current = progress;
+                hero.style.setProperty("--workstation-progress", progress.toFixed(4));
+                hero.dataset.shot = progress >= .22 ? "exploded" : "assembled";
+            };
+            const trigger = ScrollTrigger.create({
+                trigger: wide ? hero : artwork,
+                start: wide ? "top top" : "top 78%",
+                end: wide ? () => "+=" + Math.max(1, hero.offsetHeight - innerRef.current.offsetHeight) : "center 31%",
+                invalidateOnRefresh: true,
+                onUpdate: self => update(self.progress),
+                onRefresh: self => update(self.progress),
             });
-            return () => media.revert();
+            const timeline = gsap.timeline({
+                defaults: { ease: "none" },
+                scrollTrigger: {
+                    trigger: wide ? hero : artwork,
+                    start: wide ? "top top" : "top 92%",
+                    end: wide ? () => "+=" + Math.max(1, hero.offsetHeight - innerRef.current.offsetHeight) : "center 25%",
+                    scrub: .2,
+                    invalidateOnRefresh: true,
+                },
+            });
+            if (wide) {
+                timeline.to(".orbital-hero__title", { y: -22, clipPath: "inset(0% -10% 106% -10%)", duration: .38 }, 0)
+                    .fromTo(".workstation-title-alt", { y: 46, clipPath: "inset(100% -8% -8% -8%)" }, { y: 0, clipPath: "inset(-8% -8% -8% -8%)", duration: .48 }, .23)
+                    .to(".orbital-hero__support", { y: -13, duration: 1 }, 0)
+                    .to(".workstation-halo", { xPercent: -18, yPercent: 15, scale: 1.17, duration: 1 }, 0);
+            } else {
+                timeline.to(".workstation-halo", { yPercent: 12, scale: 1.12, duration: 1 }, 0);
+            }
+            return () => {
+                trigger.kill();
+                update(0);
+            };
         }, hero);
-
-        // Wait until the first layout has painted before measuring the pin range.
-        const refreshId = window.requestAnimationFrame(() => ScrollTrigger.refresh());
-
-        return () => {
-            window.cancelAnimationFrame(refreshId);
-            context.revert();
-        };
+        const refreshId = requestAnimationFrame(() => ScrollTrigger.refresh());
+        return () => { cancelAnimationFrame(refreshId); media.revert(); };
     }, [reducedMotion]);
 
     const handleScrollToArchive = () => {
@@ -85,8 +86,10 @@ export default function Hero() {
                 ref={heroRef}
                 className="story-chapter story-chapter--hero orbital-hero relative isolate w-full overflow-clip"
                 aria-labelledby="hero-title"
+                data-shot="assembled"
             >
-                <div className="orbital-hero__inner">
+                <div ref={innerRef} className="orbital-hero__inner">
+                    <div className="workstation-halo" aria-hidden="true" />
                     <div className="orbital-hero__eyebrow">
                         <LottieMark animationData={signalPulseLottie} still={reducedMotion} className="lottie-signal" />
                         <span>SOFTWARE ENGINEER</span>
@@ -96,11 +99,14 @@ export default function Hero() {
 
                     <div className="orbital-hero__composition">
                         <div className="orbital-hero__copy">
+                            <div className="workstation-title-frame">
                             <h1 id="hero-title" className="orbital-hero__title">
-                                <span ref={lineOneRef}>I BUILD</span>
-                                <span ref={lineTwoRef}>DIGITAL</span>
-                                <span ref={lineThreeRef} className="orbital-hero__title-accent">WORLDS<span className="orbital-hero__period">.</span></span>
+                                <span>I BUILD</span>
+                                <span>DIGITAL</span>
+                                <span className="orbital-hero__title-accent">WORLDS<span className="orbital-hero__period">.</span></span>
                             </h1>
+                            <div className="workstation-title-alt" aria-hidden="true"><span>UNDER</span><span>THE</span><span>HOOD<span className="orbital-hero__period">.</span></span></div>
+                            </div>
 
                             <div className="orbital-hero__support">
                                 <p className="orbital-hero__description">
@@ -122,13 +128,19 @@ export default function Hero() {
 
                         <div ref={artworkRef} className="orbital-hero__artwork" aria-hidden="true">
                             <div className="orbital-hero__artwork-caption">
-                                <span>ORBITAL ARCHIVE / 001</span>
-                                <span>WORKSTATION · DIGITAL SYSTEMS</span>
+                                <span>WORKSTATION / 001</span>
+                                <span className="workstation-mode"><span className="workstation-mode__assembled">ASSEMBLED VIEW</span><span className="workstation-mode__exploded">EXPLODED VIEW · CONCEPTUAL</span></span>
                             </div>
                             <Suspense fallback={<SceneFallback />}>
-                                <PortfolioCanvas />
+                                <PortfolioCanvas progressRef={progressRef} />
                             </Suspense>
-                            <div className="orbital-hero__artwork-index">01 / 07</div>
+                            <div className="workstation-inspect">
+                                <div className="workstation-inspect__parts">
+                                    <span>DISPLAY</span><span>KEYBOARD</span><span>CPU / MEMORY</span><span>BATTERY</span><span>CHASSIS</span>
+                                </div>
+                                <div className="workstation-inspect__track"><i /></div>
+                                <div className="workstation-inspect__caption"><span>SCROLL TO SEPARATE</span><span>HARDWARE → SOFTWARE</span></div>
+                            </div>
                         </div>
                     </div>
 

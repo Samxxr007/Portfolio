@@ -346,3 +346,66 @@
    chapter padding on top of it before the separate site footer. */
 .portfolio-story > #contact.story-chapter { padding-bottom:0 !important; }
 .portfolio-story > #contact.story-chapter .contact-finale__bottom { padding-bottom:clamp(28px,3vw,56px); }
+
+/* Scroll-directed workstation — one continuous shot, with ordinary document
+   scrolling. The sticky hold exists only when the viewport can comfortably fit it. */
+#home.orbital-hero { --workstation-progress:0; }
+#home .workstation-halo { position:absolute; z-index:-1; pointer-events:none; width:75%; height:85%; inset:3% -12% auto auto; background:radial-gradient(ellipse at 62% 42%,#a957302b 0%,#7e351c12 32%,transparent 68%); }
+#home .workstation-title-frame { position:relative; }
+#home .workstation-title-alt { display:none; font:700 clamp(4rem,8.8vw,10rem)/.82 var(--font-display); letter-spacing:-.086em; color:#f5f1e8; position:absolute; inset:0; pointer-events:none; }
+#home .workstation-title-alt > span { display:block; }
+#home .workstation-title-alt > span:last-child { color:#ff4f2b; }
+#home .workstation-mode__exploded { display:none; }
+#home[data-shot=exploded] .workstation-mode__assembled { display:none; }
+#home[data-shot=exploded] .workstation-mode__exploded { display:inline; }
+#home .workstation-inspect { position:absolute; left:4%; right:4%; bottom:1%; z-index:4; pointer-events:none; color:#e7ded3; }
+#home .workstation-inspect__parts { display:flex; flex-wrap:wrap; gap:6px 13px; justify-content:space-between; font:9px var(--font-mono); letter-spacing:.02em; opacity:0; transform:translateY(7px); transition:opacity .22s,transform .25s; }
+#home[data-shot=exploded] .workstation-inspect__parts { opacity:1; transform:none; }
+#home .workstation-inspect__track { height:1px; background:#f5f1e83b; margin:11px 0; overflow:hidden; }
+#home .workstation-inspect__track i { display:block; height:100%; width:100%; transform-origin:left; transform:scaleX(var(--workstation-progress)); background:#ff795e; }
+#home .workstation-inspect__caption { display:flex; justify-content:space-between; gap:12px; font:9px var(--font-mono); letter-spacing:.07em; color:#cec5b7; }
+#home .workstation-inspect__caption span:last-child { color:#ff997b; }
+@media(min-width:1000px) and (min-height:720px) and (prefers-reduced-motion:no-preference) {
+  .portfolio-story > #home.orbital-hero { height:calc(100svh + clamp(340px,58svh,600px)) !important; min-height:0 !important; padding:0 !important; }
+  .portfolio-story > #home.orbital-hero .orbital-hero__inner { position:sticky !important; top:0 !important; height:100svh; min-height:0 !important; padding-top:clamp(84px,10vh,108px) !important; padding-bottom:14px !important; }
+  .portfolio-story > #home.orbital-hero .orbital-hero__composition { flex:1 1 auto; min-height:0; padding-bottom:10px; }
+  .portfolio-story > #home.orbital-hero .orbital-hero__title { font-size:clamp(4.2rem,min(8.45vw,15vh),9.5rem) !important; }
+  #home .workstation-title-alt { display:block; font-size:clamp(4.2rem,min(8.45vw,15vh),9.5rem); clip-path:inset(100% -8% -8% -8%); }
+  .portfolio-story > #home.orbital-hero .orbital-hero__artwork { height:min(66svh,710px) !important; max-height:none; }
+}
+@media(max-width:700px) {
+  #home .workstation-inspect__parts { font-size:7px; gap:4px 8px; }
+  #home .workstation-inspect__caption { font-size:7px; }
+  #home .workstation-inspect { bottom:0; }
+}
+/* The non-WebGL backup communicates the same separate layers. */
+#home .scene-fallback__artifact { transform-style:preserve-3d; }
+#home .scene-fallback__screen { transform:translateY(calc(-48px * var(--workstation-progress))); }
+#home .scene-fallback__deck { transform:translateY(calc(-17px * var(--workstation-progress))); }
+#home :is(.scene-fallback__board,.scene-fallback__battery,.scene-fallback__shell) { position:absolute; left:8%; width:84%; height:16%; border-radius:4px; display:flex; justify-content:space-evenly; align-items:center; opacity:clamp(0,calc((var(--workstation-progress) - .05)*4),1); bottom:0; box-shadow:0 8px 12px #0005; }
+#home .scene-fallback__board { background:#234a41; transform:translateY(calc(24px * var(--workstation-progress))) skewX(-10deg); }
+#home .scene-fallback__board i { width:12%; height:65%; background:#bd8c4c; border:2px solid #313735; }
+#home .scene-fallback__battery { background:#252a2c; transform:translateY(calc(50px * var(--workstation-progress))) skewX(-10deg); }
+#home .scene-fallback__battery i { width:28%; height:75%; background:#777e84; border-radius:2px; }
+#home .scene-fallback__shell { background:#b4b1a7; transform:translateY(calc(76px * var(--workstation-progress))) skewX(-10deg); }
+/* Match the edge color of each adjoining chapter, rather than hard-cutting
+   between ivory and ink. Light sweeps sit underneath existing chapter shells. */
+.portfolio-story > .story-chapter:not(#home) { --scene-wash-x:28%; --scene-wash-y:0%; }
+.portfolio-story > .story-chapter:not(#home)::after { content:""; position:absolute; inset:0; z-index:0; pointer-events:none; background:radial-gradient(ellipse at var(--scene-wash-x) var(--scene-wash-y),#ff8b5611,transparent 46%); }
+.portfolio-story > :is(#skills,#experience,#certificates,#contact).story-chapter::before { content:""; position:absolute; z-index:0; inset:0 0 auto; height:clamp(32px,4vw,65px); background:linear-gradient(to bottom,var(--chapter-previous),transparent); pointer-events:none; }
+.portfolio-story > :is(#skills,#certificates).story-chapter { --chapter-previous:#151513; }
+.portfolio-story > :is(#experience,#contact).story-chapter { --chapter-previous:#eae5dc; }
+.portfolio-story > .story-divider { background:linear-gradient(180deg,#161513,#151513) !important; color:#c9c0b4 !important; }
+.portfolio-story > .story-divider .story-divider__line { background:linear-gradient(90deg,#ff4f2b,#a05635,transparent); height:1px; opacity:.6; }
+@media(prefers-reduced-motion:reduce) {
+  #home .workstation-inspect { display:none; }
+  #home .workstation-title-alt { display:none; }
+  #home .scene-fallback__screen,#home .scene-fallback__deck { transform:none; }
+  .portfolio-story > .story-chapter:not(#home)::after { display:none; }
+}
+.portfolio-story > :is(#skills,#experience,#certificates,#contact).story-chapter::before { width:100%; left:0; top:0; }
+#home .workstation-title-alt > span:last-child { color:#ff4f2b !important; }
+.portfolio-story > .story-divider .story-divider__toolkit { color:#f5f1e8; text-decoration:none; white-space:nowrap; }
+.portfolio-story > .story-divider .story-divider__toolkit:hover { color:#ff997b; }
+.portfolio-story > .story-divider .story-divider__toolkit:focus-visible { outline:2px solid #ff795e; outline-offset:4px; }
+.portfolio-story > .story-chapter:not(#home)::after { bottom:auto; height:min(100%,1000px); }

@@ -65,35 +65,41 @@ export default function App() {
     media.add({ desktop: "(min-width: 768px)", mobile: "(max-width: 767px)" }, ({ conditions }) => {
       const { desktop } = conditions;
       const chapters = story.querySelectorAll(".story-chapter:not(#home)");
+      // Start the aperture only when the actual heading enters the viewport.
+      // The default heading is always readable, even after a fast navigation
+      // jump, late image load, or a resize during a scroll.
+      const entrances = [];
+      const headingObserver = typeof IntersectionObserver === "undefined" ? null : new IntersectionObserver(entries => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          const title = entry.target;
+          headingObserver.unobserve(title);
+          const entrance = gsap.timeline({ defaults: { ease: "power3.out", duration: .78 } });
+          entrances.push(entrance);
+          entrance.fromTo(title, {
+            y: desktop ? 40 : 17, clipPath: "inset(78% -10% -10% -10%)",
+          }, { y: 0, clipPath: "inset(-12% -12% -12% -12%)", clearProps: "clipPath,transform" }, 0);
+          const emphasis = title.querySelector("em, .contact-outline-word");
+          if (emphasis) entrance.fromTo(emphasis, { x: desktop ? 23 : 6, skewX: -4 }, { x: 0, skewX: 0, clearProps: "transform" }, .1);
+        }
+      }, { threshold: .08 });
       chapters.forEach((chapter, index) => {
         const title = chapter.querySelector(".chapter-heading");
-        if (!title) return;
-        // Anchor each trigger to a stationary parent. The type and artwork move
-        // independently while the chapter's links and controls retain normal flow.
-        const entrance = gsap.timeline({
-          defaults: { ease: "none" },
-          scrollTrigger: {
-            trigger: title.parentElement, start: "top 97%", end: "top 32%",
-            scrub: true, invalidateOnRefresh: true,
-          },
+        if (title) headingObserver?.observe(title);
+
+        // The light wash moves on a different plane from the heading. It
+        // remains behind the content so it never compromises text contrast.
+        gsap.fromTo(chapter, { "--scene-wash-y": "-24%", "--scene-wash-x": index % 2 ? "76%" : "24%" }, {
+          "--scene-wash-y": "90%", "--scene-wash-x": index % 2 ? "24%" : "76%",
+          ease: "none",
+          scrollTrigger: { trigger: chapter, start: "top bottom", end: "bottom top", scrub: true },
         });
-        entrance.fromTo(title, {
-          x: (index % 2 ? 1 : -1) * (desktop ? 115 : 19),
-          y: desktop ? 110 : 32, rotationX: desktop ? -32 : -5,
-          transformPerspective: 900, transformOrigin: "left bottom",
-        }, { x: 0, y: 0, rotationX: 0 }, 0);
-        const emphasis = title.querySelector("em, .contact-outline-word");
-        if (emphasis) entrance.fromTo(emphasis, {
-          x: desktop ? 58 : 12, skewX: -6, transformOrigin: "left bottom",
-        }, { x: 0, skewX: 0 }, 0);
-        const kicker = chapter.querySelector(".chapter-kicker");
-        if (kicker) entrance.fromTo(kicker, { y: -12 }, { y: 0 }, 0);
 
         const layers = chapter.querySelectorAll(
-          ".about-focus-row, .experience-entry, .cinema-gallery__visual, .credential-stage, .contact-finale__orbit"
+          ".about-focus-row, .experience-entry, .credential-stage, .contact-finale__orbit"
         );
         layers.forEach(layer => {
-          gsap.fromTo(layer, { y: desktop ? 62 : 13, scale: desktop ? 0.94 : 1 }, {
+          gsap.fromTo(layer, { y: desktop ? 40 : 13, scale: desktop ? 0.96 : 1 }, {
             y: 0, scale: 1, ease: "none", transformOrigin: "left center",
             scrollTrigger: { trigger: layer, start: "top 98%", end: "top 58%", scrub: true },
           });
@@ -104,6 +110,10 @@ export default function App() {
         scaleX: 1, ease: "none",
         scrollTrigger: { trigger: divider.parentElement, start: "top bottom", end: "top 45%", scrub: true },
       });
+      return () => {
+        headingObserver?.disconnect();
+        entrances.forEach(entrance => entrance.revert());
+      };
     });
 
     // Archive expansion, font loading and image sizing can move later scenes.
@@ -138,8 +148,8 @@ export default function App() {
               <Navbar />
               <main ref={setStory} className="portfolio-story flex flex-col items-center w-full">
                 <Hero />
-                <div className="story-divider" aria-hidden="true">
-                  <span>THE PRACTICE</span><span className="story-divider__line" /><span>SCROLL TO DISCOVER ↓</span>
+                <div className="story-divider">
+                  <span>01 / FROM HARDWARE TO SOFTWARE</span><span className="story-divider__line" aria-hidden="true" /><a className="story-divider__toolkit" href="#skills">EXPLORE THE TOOLKIT ↓</a>
                 </div>
                 <About />
                 <TechStack />

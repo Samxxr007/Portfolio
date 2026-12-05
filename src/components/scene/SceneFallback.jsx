@@ -29,6 +29,9 @@ export default function SceneFallback({ className = "" }) {
                     <div className="scene-fallback__trackpad" />
                     <span className="scene-fallback__signal" />
                 </div>
+                <div className="scene-fallback__board" aria-hidden="true"><i/><i/><i/><i/><i/></div>
+                <div className="scene-fallback__battery" aria-hidden="true"><i/><i/><i/></div>
+                <div className="scene-fallback__shell" aria-hidden="true" />
             </div>
             <div className="scene-fallback__annotation scene-fallback__annotation--left">PRODUCT<br />ENGINEERING</div>
             <div className="scene-fallback__annotation scene-fallback__annotation--right">UI / API / AI<br /><b>ONE SYSTEM</b></div>
