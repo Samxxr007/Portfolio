@@ -1,134 +1,132 @@
-import { useState, useEffect, useCallback } from "react";
-import { motion as Motion, AnimatePresence } from "framer-motion";
-import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import Navbar from "./components/Navbar";
-import Hero from "./components/Hero";
-import About from "./components/About";
-import TechStack from "./components/TechStack";
-import Experience from "./components/Experience";
-import Projects from "./components/Projects";
-import Certificates from "./components/Certificates";
-import Contact from "./components/Contact";
-import Preloader from "./components/Preloader";
-import DynamicBackground from "./components/DynamicBackground";
-import { ThemeProvider } from "./context/ThemeContext";
-import ClickSpark from "./components/ClickSpark";
+import { useEffect, useRef, useState } from "react";
+import { ArrowDownRight, ArrowUpRight, Focus, Menu, Minus, X } from "lucide-react";
 import { useReducedMotion } from "./hooks/useReducedMotion";
+import { useChapterMotion } from "./hooks/useChapterMotion";
+import { exhibits } from "./data/exhibition";
+import ProjectExhibition, { CaseNotes } from "./components/ProjectExhibition";
+import { Profile, Expertise, Journey, Contact } from "./components/PortfolioChapters";
 
-gsap.registerPlugin(ScrollTrigger);
+const sections = [["Profile", "about"], ["Work", "projects"], ["Toolkit", "skills"], ["Journey", "experience"], ["Credentials", "certificates"], ["Contact", "contact"]];
+const pdf = "/Sameer_Ahmed_G_Resume.pdf";
+const projectFromHash = () => exhibits.findIndex(p => location.hash === "#project/" + p.id);
+
+function Header({ resume, still, toggleMotion }) {
+  const [open, setOpen] = useState(false);
+  const [active, setActive] = useState("home");
+  const trigger = useRef(null), header = useRef(null), openRef = useRef(false);
+  useEffect(() => { openRef.current = open; }, [open]);
+  useEffect(() => {
+    const anchors = ["home", ...sections.map(([, id]) => id)].map(id => document.getElementById(id));
+    function update() {
+      const reached = anchors.filter(el => el.getBoundingClientRect().top <= innerHeight * 0.38);
+      setActive(reached.at(-1)?.id || "home");
+    }
+    function dismiss(e) {
+      if (e.key === "Escape" && (openRef.current || header.current?.contains(document.activeElement))) { setOpen(false); trigger.current?.focus(); }
+    }
+    function outside(e) { if (!header.current?.contains(e.target)) setOpen(false); }
+    update(); window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("keydown", dismiss); document.addEventListener("pointerdown", outside);
+    return () => { window.removeEventListener("scroll", update); window.removeEventListener("keydown", dismiss); document.removeEventListener("pointerdown", outside); };
+  }, []);
+  return <header ref={header} className="header"><div className="header-inner">
+    <a href="#home" className="brand" aria-label="Sameer G., home"><img src="/mark.svg" width="29" height="29" alt=""/>Sameer G.</a>
+    <button ref={trigger} className="mobile-menu" aria-expanded={open} aria-controls="main-nav" onClick={() => setOpen(!open)}>{open ? "Close" : "Menu"} {open ? <X size={17}/> : <Menu size={17}/>}</button>
+    <nav id="main-nav" aria-label="Main navigation" className={open ? "open" : ""}>{sections.map(([label, id]) => <a key={id} href={'#' + id} aria-current={active === id ? "location" : undefined} onClick={() => setOpen(false)}>{label}</a>)}
+      <button className="resume" onClick={() => { setOpen(false); resume(); }}>Résumé <ArrowUpRight size={16}/></button>
+      <button className="motion-toggle" aria-label={still ? "Enable scene motion" : "Pause scene motion"} aria-pressed={still} title={still ? "Enable scene motion" : "Pause scene motion"} onClick={toggleMotion}>{still ? "▷" : "Ⅱ"}</button>
+    </nav></div></header>;
+}
+
+function Dialog({ children, close }) {
+  const ref = useRef(null);
+  const onClose = useRef(close);
+  useEffect(() => { onClose.current = close; }, [close]);
+  useEffect(() => {
+    const el = ref.current, previous = document.activeElement;
+    el.showModal();
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => { el.close(); document.body.style.overflow = overflow; if (previous?.isConnected) previous.focus({ preventScroll: true }); };
+  }, []);
+  return <dialog className="dialog" ref={ref} aria-labelledby="dialog-title" onCancel={e => { e.preventDefault(); onClose.current(); }} onClick={e => { if (e.target === ref.current) onClose.current(); }}>
+    <div className="dialog-inner"><button className="dialog-close" aria-label="Close dialog" onClick={close}><X/></button>{children}</div></dialog>;
+}
+
+function Hero({ exploded, toggle }) {
+  return <section className="hero" id="home"><div className="shell hero-shell">
+    <div className="hero-line"><span className="meta"><i/>Developer portfolio</span><span className="meta">Chennai, India <span className="geo">/ 13.08° N</span></span></div>
+    <h1>Sameer <span>Ahmed G<span className="dot">.</span></span></h1>
+    <div className="hero-drawing">
+      <div className="plot" aria-hidden="true"/><div className="scene-slot hero-slot" data-scene="home" aria-hidden="true"><img className="still" src={exploded ? "/studies/expanded.webp" : "/studies/core.webp"} alt="" fetchPriority="high"/></div>
+      <span className="drawing-key meta">Fig. 01 <b>/</b> Signal core</span>
+      <button className="explode meta" aria-pressed={exploded} onClick={toggle}>{exploded ? <Minus size={15}/> : <Focus size={15}/>} {exploded ? "Assemble" : "Explode view"}</button>
+    </div>
+    <div className="hero-base"><div><p className="meta"><i/>Software developer & IT student</p><p className="hero-statement">From an interface<br/>to a physical signal.</p></div><a className="button" href="#projects">Explore projects <ArrowDownRight/></a></div>
+  </div></section>;
+}
 
 export default function App() {
-  const [isLoading, setIsLoading] = useState(true);
-  const [story, setStory] = useState(null);
+  const [index, setIndex] = useState(() => Math.max(0, projectFromHash()));
+  const [modal, setModal] = useState(() => projectFromHash() >= 0 ? "project" : null);
+  const [cert, setCert] = useState(null), [exploded, setExploded] = useState(false);
   const reducedMotion = useReducedMotion();
-
-  const handleLoadingComplete = useCallback(() => setIsLoading(false), []);
-
+  const [motionPreference, setMotionPreference] = useState(null);
+  const still = motionPreference ?? reducedMotion;
+  useChapterMotion(still);
+  const state = useRef({ index, exploded, still });
+  useEffect(() => { state.current = { index, exploded, still }; document.documentElement.dataset.motion = still ? "off" : "on"; window.dispatchEvent(new Event("exhibitionchange")); }, [index, exploded, still]);
   useEffect(() => {
-    document.body.style.overflow = isLoading ? "hidden" : "";
-    return () => { document.body.style.overflow = ""; };
-  }, [isLoading]);
-
+    let gone = false, cleanup;
+    import("./components/scene/world").then(({ mountWorld }) => { if (!gone) cleanup = mountWorld(state); }).catch(() => { /* The local still and all HTML controls remain available. */ });
+    return () => { gone = true; cleanup?.(); };
+  }, []);
   useEffect(() => {
-    if (!story || reducedMotion) return undefined;
-
-    const media = gsap.matchMedia();
-    media.add({ desktop: "(min-width: 768px)", mobile: "(max-width: 767px)" }, ({ conditions }) => {
-      const { desktop } = conditions;
-      const chapters = story.querySelectorAll(".story-chapter:not(#home)");
-      chapters.forEach((chapter, index) => {
-        const title = chapter.querySelector(".chapter-heading");
-        if (!title) return;
-        // Anchor each trigger to a stationary parent. The type and artwork move
-        // independently while the chapter's links and controls retain normal flow.
-        const entrance = gsap.timeline({
-          defaults: { ease: "none" },
-          scrollTrigger: {
-            trigger: title.parentElement, start: "top 97%", end: "top 32%",
-            scrub: true, invalidateOnRefresh: true,
-          },
-        });
-        entrance.fromTo(title, {
-          x: (index % 2 ? 1 : -1) * (desktop ? 90 : 19),
-          y: desktop ? 68 : 26, rotationX: desktop ? -24 : -5,
-          transformPerspective: 900, transformOrigin: "left bottom",
-        }, { x: 0, y: 0, rotationX: 0 }, 0);
-        const emphasis = title.querySelector("em, .contact-outline-word");
-        if (emphasis) entrance.fromTo(emphasis, {
-          x: desktop ? 58 : 12, skewX: -6, transformOrigin: "left bottom",
-        }, { x: 0, skewX: 0 }, 0);
-        const kicker = chapter.querySelector(".chapter-kicker");
-        if (kicker) entrance.fromTo(kicker, { y: -12 }, { y: 0 }, 0);
-
-        const layers = chapter.querySelectorAll(
-          ".about-focus-row, .skills-index-row, .experience-entry, .project-feature-body, .credential-stage, .contact-finale__orbit"
-        );
-        layers.forEach(layer => {
-          gsap.fromTo(layer, { y: desktop ? 33 : 13, scale: desktop ? 0.975 : 1 }, {
-            y: 0, scale: 1, ease: "none", transformOrigin: "left center",
-            scrollTrigger: { trigger: layer, start: "top 98%", end: "top 58%", scrub: true },
-          });
-        });
-      });
-      const divider = story.querySelector(".story-divider__line");
-      if (divider) gsap.fromTo(divider, { scaleX: 0.08, transformOrigin: "left center" }, {
-        scaleX: 1, ease: "none",
-        scrollTrigger: { trigger: divider.parentElement, start: "top bottom", end: "top 45%", scrub: true },
-      });
-    });
-
-    // Archive expansion, font loading and image sizing can move later scenes.
-    let refreshFrame;
-    const observer = new ResizeObserver(() => {
-      cancelAnimationFrame(refreshFrame);
-      refreshFrame = requestAnimationFrame(() => ScrollTrigger.refresh());
-    });
-    observer.observe(story);
-    return () => {
-      observer.disconnect();
-      cancelAnimationFrame(refreshFrame);
-      media.revert();
-    };
-  }, [story, reducedMotion]);
-
-  return (
-    <ThemeProvider>
-      <ClickSpark sparkColor="#FF4F2B" sparkSize={10} sparkRadius={16} sparkCount={7} duration={380} easing="ease-out">
-        <AnimatePresence mode="wait">
-          {isLoading ? (
-            <Preloader key="preloader" onComplete={handleLoadingComplete} />
-          ) : (
-            <Motion.div
-              key="content"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 0.65, ease: [0.76, 0, 0.24, 1] }}
-              className="min-h-screen text-[#151515] bg-[#F5F1E8] font-sans selection:bg-[#FF4F2B]/20 selection:text-[#151515]"
-            >
-              <DynamicBackground />
-              <Navbar />
-              <main ref={setStory} className="portfolio-story flex flex-col items-center w-full">
-                <Hero />
-                <div className="story-divider" aria-hidden="true">
-                  <span>THE PRACTICE</span><span className="story-divider__line" /><span>SCROLL TO DISCOVER ↓</span>
-                </div>
-                <About />
-                <TechStack />
-                <Experience />
-                <Projects />
-                <Certificates />
-                <Contact />
-              </main>
-              <footer className="story-footer">
-                <a href="#home" className="story-footer__brand">SAMEER AHMED G<span>.</span></a>
-                <span>DESIGNED WITH INTENTION · CHENNAI, INDIA</span>
-                <a href="#home" className="story-footer__top">BACK TO TOP ↑</a>
-              </footer>
-            </Motion.div>
-          )}
-        </AnimatePresence>
-      </ClickSpark>
-    </ThemeProvider>
-  );
+    function sync() {
+      const i = projectFromHash();
+      if (i >= 0) { setIndex(i); setModal("project"); }
+      else {
+        setModal(null);
+        if (location.hash === "#project-index") document.getElementById("project-index").open = true;
+      }
+    }
+    function anchor() {
+      if (projectFromHash() >= 0) return;
+      const id = location.hash.slice(1);
+      if (id === "project-index") document.getElementById(id).open = true;
+      if (id) document.getElementById(id)?.scrollIntoView({ behavior: "instant" });
+    }
+    anchor(); window.addEventListener("hashchange", sync); window.addEventListener("popstate", sync);
+    return () => { window.removeEventListener("hashchange", sync); window.removeEventListener("popstate", sync); };
+  }, []);
+  function openProject(e, id) {
+    if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    e.preventDefault(); history.pushState({ exhibition: true }, "", "#project/" + id);
+    setIndex(exhibits.findIndex(item => item.id === id)); setModal("project");
+  }
+  function close() {
+    if (modal === "project") {
+      if (history.state?.exhibition) history.back();
+      else { history.replaceState(null, "", "#projects"); document.getElementById("projects").scrollIntoView({ behavior: "instant" }); }
+    }
+    setModal(null);
+  }
+  function toggleExploded() {
+    setExploded(!exploded);
+  }
+  return <>
+    <a className="skip" href="#main">Skip to content</a>
+    <Header resume={() => setModal("resume")} still={still} toggleMotion={() => setMotionPreference(!still)}/>
+    <main id="main">
+      <Hero exploded={exploded} toggle={toggleExploded}/>
+      <Profile/><ProjectExhibition index={index} select={setIndex} openProject={openProject}/>
+      <Expertise openProject={openProject}/><Journey showCertificate={c => { setCert(c); setModal("cert"); }}/>
+      <Contact resume={() => setModal("resume")}/>
+    </main>
+    {modal && <Dialog close={close}>
+      {modal === "project" && <CaseNotes project={exhibits[index]}/>}
+      {modal === "resume" && <><p className="meta">Sameer Ahmed G.</p><h2 id="dialog-title">Résumé</h2><div className="actions"><a className="button" href={pdf} target="_blank" rel="noreferrer">Open PDF <ArrowUpRight/></a><a className="line-link" href={pdf} download>Download PDF</a></div><object className="pdf" data={pdf} type="application/pdf" aria-label="Sameer Ahmed G. résumé"><p>Use the links above to read the PDF.</p></object></>}
+      {modal === "cert" && cert && <><p className="meta">{cert.issuer} · {cert.date}</p><h2 id="dialog-title">{cert.title}</h2><img className="certificate-image" src={cert.image} alt={cert.title + " certificate issued to Sameer Ahmed G."}/>{cert.credentialUrl && <a className="line-link" href={cert.credentialUrl} target="_blank" rel="noreferrer">Verify credential <ArrowUpRight/></a>}</>}
+    </Dialog>}
+  </>;
 }

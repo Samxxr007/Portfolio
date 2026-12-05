@@ -1,6 +1,107 @@
 export const categories = ["All", "AI & Machine Learning", "Full Stack & Web", "Systems & DevOps"];
 
+/** @typedef {{id:string,title:string,category:string,status:string,description:string,architecture:string,highlights:string[],tags:string[],github?:string,deploy?:string,deployLabel?:string,metric?:string}} Project */
+/** @type {Project[]} */
 export const projects = [
+    {
+        id: "pollution",
+        title: "AI Industrial Pollution Monitoring",
+        category: "Environmental monitoring",
+        status: "Sensor dashboard prototype",
+        description: "Explore industrial gas trends in a monitoring prototype. An Express service reads ThingSpeak feeds and estimates the next gas reading by linear extrapolation. A separate dashboard simulates sensor nodes and hazard alerts.",
+        architecture: "ThingSpeak feed → Express API → gas trend estimate",
+        highlights: ["Latest readings and historical feeds are available through the API", "Simulated nodes let the dashboard demonstrate alert states"],
+        tags: ["React", "Express", "ThingSpeak", "JavaScript"],
+    },
+{
+    "id": "voxrelay",
+    "number": "01",
+    "title": "VoxRelay",
+    "category": "Embedded control",
+    "status": "Native Android",
+    "metric": "Voice to relay",
+    "featured": true,
+    "description": "Speak a command on Android to switch an ESP32 relay or test its buzzer over Bluetooth.",
+    "tags": [
+        "Kotlin",
+        "Jetpack Compose",
+        "ESP32",
+        "Bluetooth SPP"
+    ],
+    "architecture": "Speech input → command parser → Bluetooth serial → ESP32 GPIO",
+    "highlights": [
+        "Manual controls work over a local connection",
+        "The ESP32 sends a response after a command"
+    ],
+    "github": "https://github.com/Samxxr007/Voxrelay-Your-voice-Your-control",
+    "deploy": "https://github.com/Samxxr007/Voxrelay-Your-voice-Your-control/releases/latest",
+    "deployLabel": "Android release"
+},
+{
+    "id": "signalweave",
+    "number": "02",
+    "title": "SignalWeave",
+    "category": "Product analytics",
+    "status": "Data warehouse",
+    "metric": "Reviews to patterns",
+    "featured": true,
+    "description": "Trace recurring complaints across products by mining customer reviews in a dimensional warehouse.",
+    "tags": [
+        "React",
+        "FastAPI",
+        "PostgreSQL",
+        "Scikit-learn"
+    ],
+    "architecture": "Review ingestion → ETL → star schema → text mining → dashboard",
+    "highlights": [
+        "Explore sentiment by product and aspect",
+        "Cluster reviews and inspect association rules"
+    ],
+    "github": "https://github.com/Samxxr007/SignalWeave-Product-Feedback-Design-Intelligence-Platform"
+},
+{
+    "id": "procureflow",
+    "number": "03",
+    "title": "ProcureFlow",
+    "category": "Enterprise software",
+    "status": "Procurement ERP",
+    "metric": "Request to payment",
+    "featured": true,
+    "description": "Follow a purchase from requisition to invoice verification, then exercise the same workflow with automated QA.",
+    "tags": [
+        "React",
+        "Node.js",
+        "FastAPI",
+        "Prisma"
+    ],
+    "architecture": "Purchase requisition → approval → invoice verification → disbursement",
+    "highlights": [
+        "Test authorization across workflow states",
+        "Select regression tests based on predicted risk"
+    ],
+    "github": "https://github.com/Samxxr007/ProcureFlow-Procurement-Purchase-Management-ERP"
+},
+{
+    "id": "aerosim",
+    "number": "04",
+    "title": "AeroSim",
+    "category": "Simulation",
+    "status": "Research prototype",
+    "metric": "Flight by flight",
+    "featured": true,
+    "description": "Compare a component’s predicted response with recorded flight data, then use inspection evidence to update its digital twin.",
+    "tags": [
+        "Digital twins",
+        "Historical telemetry",
+        "Physics modelling"
+    ],
+    "architecture": "Flight history → prediction → observed response → inspection update",
+    "highlights": [
+        "Retain the prediction made before each flight",
+        "Update damage estimates using inspection evidence"
+    ],
+    "github": "https://github.com/Samxxr007/AEROSIM"
+},
     {
         id: "indiax",
         number: "01",
@@ -9,7 +110,7 @@ export const projects = [
         category: "AI & Machine Learning",
         status: "SIH 2026 Prototype",
         metric: "7 ML Models • 100% PHI Precision",
-        featured: true,
+        featured: false,
         tagline: "Connecting crop pesticides, livestock antimicrobials, and regulatory compliance through trained ML inference.",
         description: "SIH 2026 unified farm-level chemical intelligence and cross-domain traceability platform connecting crop pesticides, livestock antimicrobials, and regulatory compliance with 7 trained Scikit-Learn/XGBoost models.",
         architecture: "React & TypeScript Frontend → FastAPI Gateway → Scikit-Learn/XGBoost Inference Engine → Prisma ORM & PostgreSQL DB",
@@ -30,7 +131,7 @@ export const projects = [
         category: "AI & Machine Learning",
         status: "Real-Time AI",
         metric: "YOLOv11 • <45ms CCTV GIS Tracking",
-        featured: true,
+        featured: false,
         tagline: "Sub-45ms computer vision pipeline identifying road surface hazards from municipal video feeds with GIS geotagging.",
         description: "Intelligent Smart City road surface damage detection and predictive maintenance planning system utilizing municipal CCTV video streams, YOLOv11 Computer Vision, and interactive Leaflet GIS mapping.",
         architecture: "Municipal CCTV Feed → OpenCV Frame Extraction → YOLOv11 Damage Detector (<45ms) → FastAPI GIS Spatial Service → Leaflet UI",
@@ -50,7 +151,7 @@ export const projects = [
         category: "AI & Machine Learning",
         status: "Live Production",
         metric: "AI Demand Forecast • Direct Marketplace",
-        featured: true,
+        featured: false,
         tagline: "Direct B2B auction platform eliminating middlemen for coastal fishing communities with oceanographic demand intelligence.",
         description: "Mobile-first Next.js 14 application for coastal Indian fishermen in Tamil Nadu & Kerala featuring AI-powered marine demand forecasting, real-time ocean data, and direct bulk buyer matchmaking.",
         architecture: "Next.js 14 App Router → AI Time-Series Forecaster → Real-Time Oceanography API → Direct Bulk Buyer Match Engine",
@@ -71,7 +172,7 @@ export const projects = [
         category: "Systems & DevOps",
         status: "CI/CD Ecosystem",
         metric: "100% Automated Build & Deploy",
-        featured: true,
+        featured: false,
         tagline: "Automated microservice containerization, testing matrix, and zero-downtime deployment pipeline.",
         description: "Production-grade CI/CD ecosystem designed for automated containerization, unit testing, and continuous deployment of Next.js microservices using Docker and GitHub Actions workflows.",
         architecture: "Git Push → GitHub Actions Matrix Test → Docker Multi-Stage Image Build → Container Registry → Automated Production Deploy",
@@ -173,18 +274,13 @@ export const projects = [
     {
         id: "prashikshan",
         number: "10",
-        title: "Prashikshan Learning Hub",
+        title: "Prashikshan",
         category: "Full Stack & Web",
-        status: "LMS Platform",
-        metric: "Modular Learning • Real-Time Progress",
-        description: "Modern training and learning management platform engineered to streamline course delivery, interactive curriculum paths, and student progress tracking.",
-        architecture: "Vite + React UI → Modular Chapter State Machine → Local & Cloud Progress Storage",
-        highlights: [
-            "Interactive chapter progress persistence",
-            "Modular curriculum architecture supporting quizzes and rich media",
-            "Fluid lightweight loading built on Vite"
-        ],
-        tags: ["React", "LMS", "Education", "Vite", "Tailwind CSS"],
+        status: "Student–industry platform",
+        description: "Connect students looking for practical experience with industry teams offering projects. Separate student, company and admin workspaces support the matching process.",
+        architecture: "Student profile → project recommendations → industry workspace → administrator review",
+        highlights: ["Companies publish projects and explore student profiles", "Students browse opportunities and receive recommendations"],
+        tags: ["React", "Vite", "Express", "Firebase"],
         github: "https://github.com/Samxxr007/Prashikshan",
         deploy: "https://prashikshan-ten.vercel.app"
     },
@@ -210,17 +306,12 @@ export const projects = [
         id: "cityclean",
         number: "12",
         title: "CityClean360",
-        category: "Systems & DevOps",
-        status: "IoT Hardware",
-        metric: "ESP32 Sensors • Real-Time Dispatch",
-        description: "Smart city IoT waste management dashboard integrated with ESP32 microcontrollers for real-time bin level telemetry, fire sensor alerts, and automated truck route dispatch.",
-        architecture: "ESP32 Ultrasonic & Gas Sensors → Firebase Realtime DB → React Telemetry Dashboard → Automated Driver Route Trigger",
-        highlights: [
-            "Live ultrasonic fill-level monitoring with alert thresholds",
-            "Integrated flame & smoke sensor triggers for hazard safety",
-            "Real-time visual map telemetry for city sanitation fleets"
-        ],
-        tags: ["React", "IoT", "ESP32", "Firebase", "Dashboard"],
+        category: "Embedded control",
+        status: "Smart bin telemetry",
+        description: "Bring an ESP32 bin sensor into a browser. The dashboard displays the latest fill level and update time alongside a location map.",
+        architecture: "ESP32 sensor → telemetry feed → backend API → React dashboard",
+        highlights: ["The dashboard polls for updated bin readings", "Leaflet maps the browser’s reported location"],
+        tags: ["ESP32", "React", "Leaflet", "Node.js"],
         github: "https://github.com/Samxxr007/Cityclean360"
     }
 ];
