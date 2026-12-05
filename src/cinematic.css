@@ -86,3 +86,12 @@
 @media(max-width:700px) {
   .portfolio-story > .story-chapter:not(#home) :is(.chapter-heading,.about-heading,.credential-title,.contact-title) { font-size:clamp(2.35rem,9.2vw,4rem) !important; }
 }
+.cinema-fallback__orbits { transform-origin:50% 50%; animation:cinema-orbit-drift 18s linear infinite; }
+.cinema-fallback__object { transform-origin:50% 50%; animation:cinema-object-float 5s ease-in-out infinite; }
+@keyframes cinema-orbit-drift { to { transform:rotate(360deg); } }
+@keyframes cinema-object-float { 0%,100%{transform:translateY(3px) rotate(-3deg)} 50%{transform:translateY(-7px) rotate(3deg)} }
+@media(prefers-reduced-motion:reduce) { .cinema-fallback__orbits,.cinema-fallback__object { animation:none; } }
+.portfolio-story > #projects.story-chapter .projects-heading .chapter-heading { font-size:clamp(3rem,6.3vw,7rem) !important; }
+.portfolio-story > #projects.story-chapter .projects-heading .chapter-heading em { color:#ff4f2b !important; }
+.portfolio-story > #projects .projects-heading-side .chapter-intro { color:#b7b2a9 !important; }
+@media(max-width:700px) { .portfolio-story > #projects.story-chapter .projects-heading .chapter-heading { font-size:clamp(2.4rem,9.2vw,4rem) !important; } }

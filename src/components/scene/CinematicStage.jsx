@@ -101,18 +101,54 @@ class SceneBoundary extends Component {
   render() { return this.state.failed ? this.props.fallback : this.props.children; }
 }
 
-function Fallback({ color }) {
+function Fallback({ color, mode }) {
   const id = useId();
   return <svg className="cinema-fallback" viewBox="0 0 400 400" aria-hidden="true">
     <defs><radialGradient id={id}><stop stopColor="#e9e4d8"/><stop offset=".45" stopColor="#86847f"/><stop offset=".78" stopColor="#292a28"/><stop offset="1" stopColor="#b6b0a2"/></radialGradient></defs>
-    <g fill="none"><ellipse cx="200" cy="200" rx="157" ry="123" stroke="#8b8980" transform="rotate(-28 200 200)"/><ellipse cx="200" cy="200" rx="157" ry="76" stroke={color} strokeWidth="3" transform="rotate(48 200 200)"/><path d="M110 200c0-105 180-110 180 0s-180 105-180 0c0-65 127-93 127-15s-127 95-127 15" stroke={`url(#${id})`} strokeWidth="33" strokeLinecap="round"/></g>
+    <g className="cinema-fallback__orbits" fill="none">
+      <ellipse cx="200" cy="200" rx="157" ry="123" stroke="#8b8980" transform="rotate(-28 200 200)"/>
+      <ellipse cx="200" cy="200" rx="157" ry="76" stroke={color} strokeWidth="3" transform="rotate(48 200 200)"/>
+    </g>
+    <g className="cinema-fallback__object" strokeLinecap="round" strokeLinejoin="round">
+      {mode === "indiax" ? <>
+        <polygon points="200,135 257,167 257,233 200,265 143,233 143,167" fill={`url(#${id})`} stroke="#ddd6c9"/>
+        {Array.from({length:7},(_,i)=>{const a=i*Math.PI*2/7;return <g key={i}><line x1="200" y1="200" x2={200+115*Math.cos(a)} y2={200+115*Math.sin(a)} stroke={color} opacity=".6"/><circle cx={200+115*Math.cos(a)} cy={200+115*Math.sin(a)} r="13" fill={color} stroke="#e5e2d5"/></g>;})}
+      </> : mode === "roadguard" ? <>
+        <path d="M75 212 204 130 328 210 200 294Z" fill="#454b49" stroke="#999"/>
+        <path d="M135 174 260 251 M200 140 325 215 M80 216 208 295" fill="none" stroke="#d3d0c6" strokeWidth="2" strokeDasharray="12 8"/>
+        {[[155,205],[238,223],[210,170]].map(([x,y],i)=><g key={i} stroke={color} fill="none"><rect x={x-19} y={y-13} width="38" height="26" strokeWidth="2"/><circle cx={x} cy={y} r="3" fill={color}/></g>)}
+      </> : mode === "fishconnect" ? <>
+        {Array.from({length:9},(_,i)=><ellipse key={i} cx="200" cy={125+i*19} rx={95+Math.sin(i*.65)*22} ry="32" fill="none" stroke={i%3===0?"#e5eee9":color} strokeWidth="3"/>)}
+        <circle cx="200" cy="200" r="41" fill={`url(#${id})`} stroke={color}/>
+      </> : mode === "autoship" ? <>
+        {[0,1,2].map(i=><g key={i} transform={`translate(0 ${i*62})`}><path d="M111 111 200 63 289 111 200 159Z" fill={i===1?color:"#b9b7b2"} stroke="#ece6db"/><path d="M111 111 200 159 289 111 289 143 200 191 111 143Z" fill="#343632" stroke="#888"/><path d="M145 141l21 12" stroke={color} strokeWidth="4"/></g>)}
+      </> : mode === "skills" ? <>
+        {Array.from({length:6},(_,i)=>{const a=i*Math.PI/3;const x=200+105*Math.cos(a),y=200+105*Math.sin(a);return <g key={i}><line x1="200" y1="200" x2={x} y2={y} stroke={color} strokeWidth="2"/><rect x={x-9} y={y-9} width="18" height="18" transform={`rotate(45 ${x} ${y})`} fill={color}/></g>;})}
+        <polygon points="200,150 250,180 237,238 163,238 150,180" fill={`url(#${id})`} stroke="#ddd"/>
+      </> : mode === "contact" ? <>
+        <ellipse cx="165" cy="200" rx="62" ry="87" transform="rotate(-38 165 200)" fill="none" stroke={`url(#${id})`} strokeWidth="25"/>
+        <ellipse cx="235" cy="200" rx="62" ry="87" transform="rotate(-38 235 200)" fill="none" stroke={color} strokeWidth="23"/>
+      </> : <path d="M110 200c0-105 180-110 180 0s-180 105-180 0c0-65 127-93 127-15s-127 95-127 15" fill="none" stroke={`url(#${id})`} strokeWidth="33" strokeLinecap="round"/>}
+    </g>
   </svg>;
+}
+
+let webGLSupported;
+function supportsWebGL() {
+  if (webGLSupported !== undefined) return webGLSupported;
+  try {
+    const gl = document.createElement("canvas").getContext("webgl2");
+    webGLSupported = Boolean(gl);
+    gl?.getExtension("WEBGL_lose_context")?.loseContext();
+  } catch { webGLSupported = false; }
+  return webGLSupported;
 }
 
 export default function CinematicStage({ mode = "hero", className = "" }) {
   const ref = useRef(null);
   const progress = useRef(0);
   const reduced = useReducedMotion();
+  const [webGL] = useState(supportsWebGL);
   const [visible, setVisible] = useState(false);
   const [near, setNear] = useState(false);
   const color = palette[mode] || palette.hero;
@@ -126,10 +162,10 @@ export default function CinematicStage({ mode = "hero", className = "" }) {
     update(); window.addEventListener("scroll", update, { passive: true }); window.addEventListener("resize", update);
     return () => { observer.disconnect(); preload.disconnect(); window.removeEventListener("scroll", update); window.removeEventListener("resize", update); };
   }, [reduced]);
-  const fallback = <Fallback color={color} />;
+  const fallback = <Fallback color={color} mode={mode} />;
   return <div ref={ref} aria-hidden="true" className={`cinema-stage ${className}`} style={{ "--scene-accent": color }}>
     <div className="cinema-stage__glow" />
-    {near && !reduced ? <SceneBoundary fallback={fallback}>
+    {near && !reduced && webGL ? <SceneBoundary fallback={fallback}>
       <Canvas fallback={fallback} camera={{ position:[0,0,7.7], fov:39 }} dpr={[1, Math.min(1.5, Math.max(1, window.devicePixelRatio || 1))]} frameloop={visible ? "always" : "never"} gl={{ alpha:true, antialias:true, powerPreference:"high-performance" }}>
         <ambientLight intensity={.55} />
         <directionalLight position={[4,5,7]} intensity={2.6} color="#fff2dc" />
