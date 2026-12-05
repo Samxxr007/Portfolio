@@ -45,7 +45,7 @@ export default function PortfolioCanvas({ className = "", scrollProgressRef }) {
             role="presentation"
         >
             <Canvas
-                camera={{ position: [0, 0, 5.8], fov: 42 }}
+                camera={{ position: [0, 0, 7.0], fov: 40 }}
                 // Active continuous rendering when in viewport; completely stopped when off-screen
                 frameloop={isVisible ? "always" : "never"}
                 dpr={[1, Math.min(typeof window !== "undefined" ? window.devicePixelRatio : 1, 1.5)]}

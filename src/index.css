@@ -2648,15 +2648,351 @@ header:not(.nav-scrolled) .portfolio-nav-link { color: #F5F1E8 !important; }
   }
 }
 
-/* Let the document scroll through the camera move before the practice chapter enters. */
-@media (min-width: 900px) and (min-height: 620px) and (prefers-reduced-motion: no-preference) {
+/* ============================================================================
+   MAIN BRANCH REFINEMENTS:
+   1. Balanced editorial typography scale (no oversized headings)
+   2. Contained 3D laptop/Spline stage (no overlap with hero copy or buttons)
+   3. Crisp page & chapter boundaries
+   4. Swiper, Lottie, and Spline styling in the Orbital Archive palette
+   ============================================================================ */
+
+.portfolio-story > #home.orbital-hero {
+  min-height: 100svh !important;
+  height: auto !important;
+  padding-block: 0 !important;
+  border-bottom: 1px solid rgba(245, 241, 232, 0.16) !important;
+}
+.portfolio-story > #home.orbital-hero .orbital-hero__inner {
+  position: relative !important;
+  top: auto !important;
+  min-height: 100svh !important;
+  padding-top: clamp(72px, 8vh, 96px) !important;
+  padding-bottom: 12px !important;
+}
+.portfolio-story > #home.orbital-hero .orbital-hero__composition {
+  grid-template-columns: minmax(0, 1.1fr) minmax(280px, 0.85fr) !important;
+  gap: clamp(24px, 3vw, 48px) !important;
+}
+.portfolio-story > #home.orbital-hero .orbital-hero__title {
+  font-size: clamp(2.9rem, 5.4vw, 5.25rem) !important;
+  line-height: 0.88 !important;
+  letter-spacing: -0.055em !important;
+}
+.portfolio-story > #home.orbital-hero .orbital-hero__support {
+  margin-top: clamp(18px, 2.4vh, 28px) !important;
+  width: min(100%, 620px) !important;
+}
+.portfolio-story > #home.orbital-hero .orbital-hero__artwork {
+  width: min(100%, 460px) !important;
+  height: clamp(270px, 32vw, 380px) !important;
+  overflow: hidden !important;
+  justify-self: end !important;
+  border: 1px solid rgba(245, 241, 232, 0.1) !important;
+  background: radial-gradient(circle at 50% 50%, rgba(255, 79, 43, 0.08), transparent 68%) !important;
+}
+.portfolio-story > #home.orbital-hero .orbital-hero__artwork-caption {
+  top: 12px !important;
+  left: 14px !important;
+  right: 14px !important;
+  z-index: 3 !important;
+}
+.portfolio-story > #home.orbital-hero .orbital-hero__artwork-index {
+  font-size: clamp(1.4rem, 2.2vw, 2.2rem) !important;
+  right: 14px !important;
+  bottom: 10px !important;
+  z-index: 3 !important;
+}
+.spline-hero-wrap,
+.spline-hero-wrap > div,
+.spline-hero-wrap canvas {
+  width: 100% !important;
+  height: 100% !important;
+}
+
+/* Crisp chapter page boundaries & balanced typography */
+.portfolio-story > .story-divider {
+  width: 100% !important;
+  padding: 16px clamp(20px, 4vw, 60px) !important;
+  background: #181816 !important;
+  color: rgba(245, 241, 232, 0.72) !important;
+  border-bottom: 1px solid rgba(245, 241, 232, 0.14) !important;
+}
+.portfolio-story > .story-chapter:not(#home) {
+  padding-block: clamp(56px, 6.5vw, 96px) !important;
+  border-bottom: 1px solid rgba(21, 21, 21, 0.16) !important;
+}
+.portfolio-story > :is(#skills, #projects, #contact).story-chapter {
+  border-bottom: 1px solid rgba(245, 241, 232, 0.14) !important;
+}
+.portfolio-story > .story-chapter .chapter-heading,
+.portfolio-story > .story-chapter .about-heading,
+.portfolio-story > .story-chapter .skills-heading .chapter-heading,
+.portfolio-story > .story-chapter .experience-heading .chapter-heading,
+.portfolio-story > .story-chapter .projects-heading .chapter-heading,
+.portfolio-story > .story-chapter .credential-title,
+.portfolio-story > .story-chapter .contact-title {
+  font-size: clamp(2.35rem, 4.5vw, 4.65rem) !important;
+  line-height: 0.96 !important;
+  letter-spacing: -0.045em !important;
+}
+.portfolio-story > .story-chapter .about-lead {
+  font-size: clamp(1.15rem, 1.8vw, 1.6rem) !important;
+  line-height: 1.35 !important;
+}
+.portfolio-story > .story-chapter .experience-entry-main h3 {
+  font-size: clamp(1.35rem, 2.1vw, 2rem) !important;
+}
+.portfolio-story > .story-chapter .experience-entry-number,
+.portfolio-story > .story-chapter .projects-count,
+.portfolio-story > .story-chapter .credential-count strong {
+  font-size: clamp(2rem, 3.4vw, 3.4rem) !important;
+}
+
+/* Lottie marks */
+.lottie-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.lottie-signal {
+  width: 20px;
+  height: 20px;
+}
+.lottie-compass {
+  width: 44px;
+  height: 44px;
+  margin-bottom: 10px;
+}
+.lottie-scroll {
+  width: 24px;
+  height: 24px;
+}
+.orbital-hero__scroll-cue {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.skills-heading-side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.contact-finale__availability {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Swiper: Featured Projects Deck (dark ink palette) */
+.projects-swiper-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(245, 241, 232, 0.14);
+}
+.projects-swiper-nav,
+.credential-swiper-nav {
+  display: flex;
+  gap: 8px;
+}
+.projects-swiper-nav button {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid rgba(245, 241, 232, 0.25);
+  color: #F5F1E8;
+  display: grid;
+  place-items: center;
+  transition: border-color 0.2s, background 0.2s, color 0.2s;
+}
+.projects-swiper-nav button:hover {
+  background: #FF4F2B;
+  border-color: #FF4F2B;
+  color: #151515;
+}
+.projects-swiper {
+  padding-bottom: 38px !important;
+  margin-bottom: 24px;
+}
+.projects-swiper .swiper-slide {
+  height: auto;
+  display: flex;
+}
+.project-feature-card {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 18px;
+  padding: clamp(20px, 2.5vw, 30px);
+  background: #1A1A18;
+  border: 1px solid rgba(245, 241, 232, 0.16);
+  transition: border-color 0.2s, transform 0.2s;
+}
+.project-feature-card:hover {
+  border-color: #FF4F2B;
+  transform: translateY(-2px);
+}
+.project-feature-card__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(245, 241, 232, 0.1);
+}
+.project-feature-index-badge {
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: #FF4F2B;
+}
+.project-feature-card .project-feature-body h3 {
+  font-size: clamp(1.55rem, 2.4vw, 2.25rem) !important;
+  margin: 0 0 12px !important;
+}
+.project-feature-card__bottom {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(245, 241, 232, 0.1);
+}
+.project-feature-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.projects-swiper .swiper-pagination-bullet {
+  background: rgba(245, 241, 232, 0.35);
+  opacity: 1;
+}
+.projects-swiper .swiper-pagination-bullet-active {
+  background: #FF4F2B;
+}
+
+/* Swiper: Credentials Selector Strip (Warm Ivory palette) */
+.credential-index__heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+}
+.credential-swiper-nav button {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid #C8C2B6;
+  color: #151515;
+  display: grid;
+  place-items: center;
+  background: #F5F1E8;
+  transition: background 0.2s, border-color 0.2s, color 0.2s;
+}
+.credential-swiper-nav button:hover {
+  background: #151515;
+  border-color: #151515;
+  color: #F5F1E8;
+}
+.credential-swiper {
+  padding-bottom: 30px !important;
+  margin-bottom: 10px;
+}
+.credential-swiper .swiper-slide {
+  height: auto;
+  display: flex;
+}
+.credential-swiper-pill {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 12px 14px;
+  text-align: left;
+  border: 1px solid #D0C9BD;
+  background: #EAE5DC;
+  color: #151515;
+  transition: border-color 0.2s, background 0.2s, color 0.2s;
+}
+.credential-swiper-pill.is-active {
+  background: #151515;
+  border-color: #151515;
+  color: #F5F1E8;
+}
+.credential-swiper-pill span {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: #FF4F2B;
+}
+.credential-swiper-pill strong {
+  font-size: 13px;
+  line-height: 1.25;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.credential-swiper-pill small {
+  font-size: 11px;
+  opacity: 0.7;
+}
+.credential-swiper .swiper-pagination-bullet {
+  background: #6B6861;
+  opacity: 0.35;
+}
+.credential-swiper .swiper-pagination-bullet-active {
+  background: #FF4F2B;
+  opacity: 1;
+}
+
+@media (max-width: 1024px) and (min-width: 701px) {
+  .portfolio-story > #home.orbital-hero .orbital-hero__title {
+    font-size: clamp(2.6rem, 5.2vw, 4.2rem) !important;
+  }
+  .portfolio-story > #home.orbital-hero .orbital-hero__artwork {
+    height: clamp(250px, 34vw, 340px) !important;
+  }
+}
+
+@media (max-width: 700px) {
   .portfolio-story > #home.orbital-hero {
-    min-height: 172svh;
-    padding-block: 0;
+    min-height: auto !important;
   }
   .portfolio-story > #home.orbital-hero .orbital-hero__inner {
-    position: sticky;
-    top: 0;
-    min-height: 100svh;
+    min-height: auto !important;
+    padding-top: 84px !important;
+  }
+  .portfolio-story > #home.orbital-hero .orbital-hero__composition {
+    grid-template-columns: 1fr !important;
+  }
+  .portfolio-story > #home.orbital-hero .orbital-hero__title {
+    font-size: clamp(2.35rem, 10.5vw, 3.6rem) !important;
+  }
+  .portfolio-story > #home.orbital-hero .orbital-hero__artwork {
+    width: min(100%, 380px) !important;
+    height: clamp(220px, 64vw, 300px) !important;
+    margin-inline: auto !important;
+  }
+  .portfolio-story > .story-chapter:not(#home) {
+    padding-block: clamp(44px, 10vw, 68px) !important;
+  }
+  .portfolio-story > .story-chapter .chapter-heading,
+  .portfolio-story > .story-chapter .about-heading,
+  .portfolio-story > .story-chapter .skills-heading .chapter-heading,
+  .portfolio-story > .story-chapter .experience-heading .chapter-heading,
+  .portfolio-story > .story-chapter .projects-heading .chapter-heading,
+  .portfolio-story > .story-chapter .credential-title,
+  .portfolio-story > .story-chapter .contact-title {
+    font-size: clamp(2rem, 9vw, 3.1rem) !important;
+  }
+  .lottie-scroll {
+    display: none;
   }
 }

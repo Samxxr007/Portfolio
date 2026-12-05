@@ -1,6 +1,10 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion as Motion, AnimatePresence } from "framer-motion";
-import { ArrowUpRight, Award, CheckCircle2, ExternalLink } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, Award, CheckCircle2 } from "lucide-react";
+import { Swiper, SwiperSlide } from "swiper/react";
+import { A11y, Keyboard, Pagination } from "swiper/modules";
+import "swiper/css";
+import "swiper/css/pagination";
 
 import nvidiaImg from "../assets/certificates/nvidia.jpg";
 import googleCloudImg from "../assets/certificates/google-cloud.png";
@@ -22,7 +26,15 @@ const certificates = [
 
 export default function Certificates() {
     const [activeIndex, setActiveIndex] = useState(0);
+    const swiperRef = useRef(null);
     const active = certificates[activeIndex];
+
+    useEffect(() => {
+        const swiper = swiperRef.current;
+        if (swiper && swiper.activeIndex !== activeIndex) {
+            swiper.slideTo(activeIndex);
+        }
+    }, [activeIndex]);
 
     return (
         <section id="certificates" className="story-chapter story-chapter--certificates">
@@ -81,9 +93,51 @@ export default function Certificates() {
 
                     <div className="credential-index">
                         <div className="credential-index__heading">
-                            <span className="chapter-label">THE INDEX</span>
-                            <p>Select a record to inspect it.</p>
+                            <div>
+                                <span className="chapter-label">THE INDEX</span>
+                                <p>Select or swipe a record to inspect it.</p>
+                            </div>
+                            <div className="credential-swiper-nav">
+                                <button type="button" aria-label="Previous credential" onClick={() => setActiveIndex((activeIndex + certificates.length - 1) % certificates.length)}>
+                                    <ArrowLeft size={16} />
+                                </button>
+                                <button type="button" aria-label="Next credential" onClick={() => setActiveIndex((activeIndex + 1) % certificates.length)}>
+                                    <ArrowRight size={16} />
+                                </button>
+                            </div>
                         </div>
+                        <Swiper
+                            modules={[Pagination, Keyboard, A11y]}
+                            onSwiper={(instance) => { swiperRef.current = instance; }}
+                            onSlideChange={(instance) => {
+                                if (instance.activeIndex !== activeIndex) setActiveIndex(instance.activeIndex);
+                            }}
+                            pagination={{ clickable: true }}
+                            keyboard={{ enabled: true }}
+                            slidesPerView={1.2}
+                            spaceBetween={10}
+                            breakpoints={{
+                                640: { slidesPerView: 2.1, spaceBetween: 12 },
+                                1024: { slidesPerView: 2.35, spaceBetween: 12 },
+                            }}
+                            className="credential-swiper"
+                            aria-label="Certificate selector carousel"
+                        >
+                            {certificates.map((certificate, index) => (
+                                <SwiperSlide key={certificate.title}>
+                                    <button
+                                        type="button"
+                                        className={`credential-swiper-pill ${activeIndex === index ? "is-active" : ""}`}
+                                        onClick={() => setActiveIndex(index)}
+                                        aria-current={activeIndex === index ? "true" : undefined}
+                                    >
+                                        <span>{String(index + 1).padStart(2, "0")}</span>
+                                        <strong>{certificate.title}</strong>
+                                        <small>{certificate.issuer}</small>
+                                    </button>
+                                </SwiperSlide>
+                            ))}
+                        </Swiper>
                         <div className="credential-index__list">
                             {certificates.map((certificate, index) => (
                                 <button

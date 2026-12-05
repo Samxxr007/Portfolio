@@ -1,8 +1,12 @@
 import { useState } from "react";
 import { motion as Motion, AnimatePresence } from "framer-motion";
 import { AlertCircle, ArrowDownRight, ArrowUpRight, CheckCircle2, Github, Linkedin, Loader2, Mail, Send } from "lucide-react";
+import LottieMark from "./LottieMark";
+import { signalPulseLottie } from "../data/lottieAnimations";
+import { useReducedMotion } from "../hooks/useReducedMotion";
 
 export default function Contact() {
+    const reducedMotion = useReducedMotion();
     const [status, setStatus] = useState("idle");
     const [formData, setFormData] = useState({ name: "", email: "", subject: "", message: "" });
 
@@ -36,7 +40,7 @@ export default function Contact() {
             <div className="chapter-shell contact-finale">
                 <div className="contact-finale__eyebrow">
                     <span>CHAPTER 06 / THE NEXT THING</span>
-                    <span className="contact-finale__availability"><i /> OPEN TO GOOD PROBLEMS</span>
+                    <span className="contact-finale__availability"><LottieMark animationData={signalPulseLottie} still={reducedMotion} className="lottie-signal" /> OPEN TO GOOD PROBLEMS</span>
                 </div>
 
                 <div className="contact-finale__hero">

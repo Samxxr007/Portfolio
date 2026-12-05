@@ -1,6 +1,11 @@
 import { useState } from "react";
 import { AnimatePresence, motion as Motion } from "framer-motion";
-import { ArrowDownRight, ArrowUpRight, ChevronDown, ChevronUp, Github, ScanEye } from "lucide-react";
+import { ArrowDownRight, ArrowLeft, ArrowRight, ArrowUpRight, ChevronDown, ChevronUp, Github, ScanEye } from "lucide-react";
+import { Swiper, SwiperSlide } from "swiper/react";
+import { A11y, Keyboard, Navigation, Pagination } from "swiper/modules";
+import "swiper/css";
+import "swiper/css/navigation";
+import "swiper/css/pagination";
 import ProjectSpecsModal from "./ProjectSpecsModal";
 import { projects, categories } from "../data/projects";
 
@@ -29,45 +34,69 @@ export default function Projects() {
                     </div>
                 </div>
 
-                <div className="project-feature-list">
-                    {featuredProjects.map((project, index) => (
-                        <article className="project-feature-row chapter-row" key={project.id}>
-                            <div className="project-feature-index">
-                                <span>0{index + 1}</span>
-                                <span className="project-feature-index-line" />
-                            </div>
-                            <div className="project-feature-body">
-                                <div className="project-feature-meta">
-                                    <span>{project.category}</span>
-                                    <span>{project.status}</span>
-                                </div>
-                                <h3>{project.title}<span className="project-period">.</span></h3>
-                                <p className="project-feature-description">{project.description}</p>
-                                <div className="project-feature-tags">
-                                    {project.tags.slice(0, 5).map((tag) => <span key={tag}>{tag}</span>)}
-                                </div>
-                            </div>
-                            <div className="project-feature-side">
-                                <span className="project-feature-metric">{project.metric}</span>
-                                <button className="project-detail-link" type="button" onClick={() => setSelectedProject(project)}>
-                                    <ScanEye size={15} aria-hidden="true" /> Technical notes
-                                </button>
-                                <div className="project-feature-links">
-                                    {project.github && (
-                                        <a href={project.github} target="_blank" rel="noopener noreferrer" aria-label={`${project.title} source code`}>
-                                            <Github size={16} aria-hidden="true" /> Source
-                                        </a>
-                                    )}
-                                    {project.deploy && (
-                                        <a href={project.deploy} target="_blank" rel="noopener noreferrer">
-                                            Live build <ArrowUpRight size={15} aria-hidden="true" />
-                                        </a>
-                                    )}
-                                </div>
-                            </div>
-                        </article>
-                    ))}
+                <div className="projects-swiper-header">
+                    <span className="chapter-label">FEATURED DECK · SWIPE OR NAVIGATE</span>
+                    <div className="projects-swiper-nav">
+                        <button type="button" className="projects-swiper-prev" aria-label="Previous featured project"><ArrowLeft size={17} /></button>
+                        <button type="button" className="projects-swiper-next" aria-label="Next featured project"><ArrowRight size={17} /></button>
+                    </div>
                 </div>
+
+                <Swiper
+                    modules={[Navigation, Pagination, Keyboard, A11y]}
+                    navigation={{ prevEl: ".projects-swiper-prev", nextEl: ".projects-swiper-next" }}
+                    pagination={{ clickable: true }}
+                    keyboard={{ enabled: true }}
+                    slidesPerView={1.08}
+                    spaceBetween={18}
+                    breakpoints={{
+                        768: { slidesPerView: 1.55, spaceBetween: 22 },
+                        1120: { slidesPerView: 2.15, spaceBetween: 26 },
+                    }}
+                    className="projects-swiper"
+                    aria-label="Featured projects carousel"
+                >
+                    {featuredProjects.map((project, index) => (
+                        <SwiperSlide key={project.id}>
+                            <article className="project-feature-card">
+                                <div className="project-feature-card__top">
+                                    <span className="project-feature-index-badge">0{index + 1}</span>
+                                    <div className="project-feature-meta">
+                                        <span>{project.category}</span>
+                                        <span>{project.status}</span>
+                                    </div>
+                                </div>
+                                <div className="project-feature-body">
+                                    <h3>{project.title}<span className="project-period">.</span></h3>
+                                    <p className="project-feature-description">{project.description}</p>
+                                    <div className="project-feature-tags">
+                                        {project.tags.slice(0, 5).map((tag) => <span key={tag}>{tag}</span>)}
+                                    </div>
+                                </div>
+                                <div className="project-feature-card__bottom">
+                                    <span className="project-feature-metric">{project.metric}</span>
+                                    <div className="project-feature-card__actions">
+                                        <button className="project-detail-link" type="button" onClick={() => setSelectedProject(project)}>
+                                            <ScanEye size={15} aria-hidden="true" /> Technical notes
+                                        </button>
+                                        <div className="project-feature-links">
+                                            {project.github && (
+                                                <a href={project.github} target="_blank" rel="noopener noreferrer" aria-label={`${project.title} source code`}>
+                                                    <Github size={16} aria-hidden="true" /> Source
+                                                </a>
+                                            )}
+                                            {project.deploy && (
+                                                <a href={project.deploy} target="_blank" rel="noopener noreferrer">
+                                                    Live build <ArrowUpRight size={15} aria-hidden="true" />
+                                                </a>
+                                            )}
+                                        </div>
+                                    </div>
+                                </div>
+                            </article>
+                        </SwiperSlide>
+                    ))}
+                </Swiper>
 
                 <div className="project-archive">
                     <div className="project-archive-intro">

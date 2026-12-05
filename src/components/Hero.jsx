@@ -1,11 +1,10 @@
-import { useState, useRef, useEffect, lazy, Suspense } from "react";
+import { useState, useRef, useEffect } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ArrowDown } from "lucide-react";
-import SceneFallback from "./scene/SceneFallback";
-
-// Keep Three.js / WebGL off the critical path for the first paint.
-const PortfolioCanvas = lazy(() => import("./scene/PortfolioCanvas"));
+import HeroSplineStage from "./HeroSplineStage";
+import LottieMark from "./LottieMark";
+import { signalPulseLottie, scrollWaveLottie } from "../data/lottieAnimations";
 import ResumeModal from "./ResumeModal";
 import { useReducedMotion } from "../hooks/useReducedMotion";
 
@@ -33,9 +32,9 @@ export default function Hero() {
         const enableScene = () => setShouldLoadScene(true);
 
         if (typeof window.requestIdleCallback === "function") {
-            idleId = window.requestIdleCallback(enableScene, { timeout: 1200 });
+            idleId = window.requestIdleCallback(enableScene, { timeout: 350 });
         } else {
-            timeoutId = window.setTimeout(enableScene, 220);
+            timeoutId = window.setTimeout(enableScene, 120);
         }
 
         return () => {
@@ -69,19 +68,19 @@ export default function Hero() {
                     defaults: { ease: "none", duration: 1 },
                     scrollTrigger: {
                         trigger: hero, start: "top top",
-                        end: wide ? "bottom bottom" : "bottom top",
+                        end: "bottom top",
                         scrub: true, invalidateOnRefresh: true,
                         onUpdate: self => { scrollProgressRef.current = self.progress; },
                         onRefresh: self => { scrollProgressRef.current = self.progress; },
                     },
                 });
                 scene
-                    .to(lineOneRef.current, { xPercent: wide ? -28 : -9, yPercent: -18 }, 0)
-                    .to(lineTwoRef.current, { xPercent: wide ? 17 : 5, yPercent: -4 }, 0)
-                    .to(lineThreeRef.current, { xPercent: wide ? -10 : -4, yPercent: 12 }, 0)
+                    .to(lineOneRef.current, { xPercent: wide ? -10 : -4, yPercent: -8 }, 0)
+                    .to(lineTwoRef.current, { xPercent: wide ? 8 : 3, yPercent: -2 }, 0)
+                    .to(lineThreeRef.current, { xPercent: wide ? -5 : -2, yPercent: 4 }, 0)
                     .to(artworkRef.current, {
-                        scale: wide ? 1.34 : 1.06, xPercent: wide ? -13 : 0,
-                        yPercent: wide ? -5 : -3, rotation: wide ? -7 : -2,
+                        scale: wide ? 0.96 : 0.98, xPercent: 0,
+                        yPercent: wide ? -3 : -2, rotation: wide ? -2 : -1,
                     }, 0);
             });
             return () => media.revert();
@@ -114,7 +113,7 @@ export default function Hero() {
             >
                 <div className="orbital-hero__inner">
                     <div className="orbital-hero__eyebrow">
-                        <span className="orbital-hero__status" aria-hidden="true" />
+                        <LottieMark animationData={signalPulseLottie} still={reducedMotion} className="lottie-signal" />
                         <span>SOFTWARE ENGINEER</span>
                         <span className="orbital-hero__eyebrow-divider">/</span>
                         <span>MOBILE · SYSTEMS · AI</span>
@@ -151,21 +150,21 @@ export default function Hero() {
                                 <span>STUDY NO. 001</span>
                                 <span>FORM / MOTION</span>
                             </div>
-                            {shouldLoadScene && !reducedMotion ? (
-                                <Suspense fallback={<SceneFallback className="h-full w-full" />}>
-                                    <PortfolioCanvas scrollProgressRef={scrollProgressRef} className="h-full w-full" />
-                                </Suspense>
-                            ) : (
-                                <SceneFallback className="h-full w-full" />
-                            )}
+                            <HeroSplineStage
+                                shouldLoadScene={shouldLoadScene}
+                                reducedMotion={reducedMotion}
+                                scrollProgressRef={scrollProgressRef}
+                                className="h-full w-full"
+                            />
                             <div className="orbital-hero__artwork-index">OA—01</div>
                         </div>
                     </div>
 
                     <div className="orbital-hero__footer">
                         <span>CHENNAI, INDIA</span>
-                        <a href="#projects" onClick={(event) => { event.preventDefault(); handleScrollToArchive(); }}>
-                            SCROLL TO EXPLORE <span aria-hidden="true">↓</span>
+                        <a href="#projects" className="orbital-hero__scroll-cue" onClick={(event) => { event.preventDefault(); handleScrollToArchive(); }}>
+                            <LottieMark animationData={scrollWaveLottie} still={reducedMotion} className="lottie-scroll" />
+                            <span>SCROLL TO EXPLORE <span aria-hidden="true">↓</span></span>
                         </a>
                         <span>BUILT WITH INTENTION</span>
                     </div>

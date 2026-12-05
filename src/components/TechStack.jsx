@@ -1,4 +1,7 @@
 import { Code2, Layout, Database, Terminal, Cpu, Globe } from "lucide-react";
+import LottieMark from "./LottieMark";
+import { orbitalCompassLottie } from "../data/lottieAnimations";
+import { useReducedMotion } from "../hooks/useReducedMotion";
 
 const skillGroups = [
     {
@@ -35,6 +38,7 @@ const skillGroups = [
 
 export default function TechStack() {
     const allSkills = skillGroups.flatMap((group) => group.skills);
+    const reducedMotion = useReducedMotion();
     return (
         <section id="skills" className="story-chapter story-chapter--skills">
             <div className="chapter-shell skills-shell">
@@ -43,10 +47,13 @@ export default function TechStack() {
                         <p className="chapter-kicker">CHAPTER 02 / THE TOOLKIT</p>
                         <h2 className="chapter-heading">TOOLS FOR<br /><em>MAKING IDEAS REAL.</em></h2>
                     </div>
-                    <p className="chapter-intro">
-                        A flexible toolkit across product interfaces, backend infrastructure, and applied AI.
-                        I choose the stack around the problem—not the other way around.
-                    </p>
+                    <div className="skills-heading-side">
+                        <LottieMark animationData={orbitalCompassLottie} still={reducedMotion} className="lottie-compass" />
+                        <p className="chapter-intro">
+                            A flexible toolkit across product interfaces, backend infrastructure, and applied AI.
+                            I choose the stack around the problem—not the other way around.
+                        </p>
+                    </div>
                 </div>
 
                 <div className="skills-index">
