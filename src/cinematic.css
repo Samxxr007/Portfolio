@@ -412,12 +412,17 @@
 
 /* Incoming content stays in natural document flow. No transforms, clipping
    or scroll-linked progress can leave the reveal halfway through. */
-@keyframes story-opacity-reveal { from { opacity:.5; } to { opacity:1; } }
+@keyframes story-opacity-reveal { from { opacity:0; } to { opacity:1; } }
 @media(prefers-reduced-motion:no-preference) {
-  .portfolio-story .story-revealed { animation:story-opacity-reveal .48s ease-out; }
+  .portfolio-story .story-reveal-pending { opacity:0 !important; }
+  .portfolio-story .story-revealed { animation:story-opacity-reveal .45s ease-out; }
+  .portfolio-story :is(.story-reveal-pending,.story-revealed):focus-within { opacity:1 !important; animation:none; }
 }
 @media(min-width:1000px) and (min-height:720px) and (prefers-reduced-motion:no-preference) {
   #home .workstation-title-frame :is(.orbital-hero__title,.workstation-title-alt) { transition:opacity .24s ease; clip-path:none; }
   #home[data-shot=exploded] .orbital-hero__title { opacity:0; }
   #home[data-shot=exploded] .workstation-title-alt { opacity:1; }
 }
+
+/* A keyboard-focused project capture is always fully visible. */
+#projects .case-scroll-reveal:focus-within { opacity:1 !important; }

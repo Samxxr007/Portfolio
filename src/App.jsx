@@ -58,47 +58,63 @@ export default function App() {
     window.scrollTo({ top: 0, left: 0, behavior: "instant" });
   }, [story, isLoading]);
 
+  // Ordinary chapters reveal once the content actually reaches the viewport.
+  // Prepare before paint to avoid the initial visible flash, and never tie
+  // visibility to scroll progress or a transform.
+  useLayoutEffect(() => {
+    if (!story || reducedMotion || typeof IntersectionObserver === "undefined") return undefined;
+    const targets = Array.from(story.querySelectorAll([
+      "#about .chapter-rail", "#about .chapter-kicker", "#about .chapter-heading", "#about .chapter-intro",
+      "#about .about-statement", "#about .about-focus-row",
+      "#skills .skills-heading", "#skills .skills-field__group",
+      "#experience .experience-heading", "#experience .experience-entry", "#experience .experience-endnote",
+      "#certificates .credential-heading", "#certificates .credential-stage", "#certificates .credential-index",
+      "#contact .contact-finale__eyebrow", "#contact .contact-finale__headline", "#contact .contact-finale__orbit",
+      "#contact .contact-finale__channels", "#contact .contact-finale__form-wrap",
+    ].join(",")));
+    const reveal = (target) => {
+      target.classList.remove("story-reveal-pending");
+      target.classList.add("story-revealed");
+      observer.unobserve(target);
+    };
+    const inset = Math.min(110, Math.round(window.innerHeight * .12));
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) reveal(entry.target);
+      }
+    }, { rootMargin: `0px 0px -${inset}px 0px`, threshold: 0 });
+    targets.forEach(target => {
+      const rect = target.getBoundingClientRect();
+      // Leave already visible content alone if motion settings change.
+      if (rect.top < window.innerHeight - inset && rect.bottom > 0) return;
+      target.classList.add("story-reveal-pending");
+      observer.observe(target);
+    });
+    // Keyboard navigation must never focus an invisible control.
+    const onFocus = event => {
+      const target = event.target.closest?.(".story-reveal-pending");
+      if (target) reveal(target);
+    };
+    story.addEventListener("focusin", onFocus);
+    return () => {
+      observer.disconnect();
+      story.removeEventListener("focusin", onFocus);
+      targets.forEach(target => target.classList.remove("story-reveal-pending", "story-revealed"));
+    };
+  }, [story, reducedMotion]);
+
   useEffect(() => {
     if (!story || reducedMotion) return undefined;
-
-    const media = gsap.matchMedia();
-    media.add("all", () => {
-      const chapters = story.querySelectorAll(".story-chapter:not(#home)");
-      // Content is always laid out in its final position. Entering the
-      // viewport triggers a short opacity reveal, not a scroll-scrubbed
-      // translation or clipping mask. A skipped animation leaves it visible.
-      const revealTargets = story.querySelectorAll(
-        ".story-chapter:not(#home) .chapter-heading, .about-focus-row, .skills-field__group, .experience-entry, .case-title-mask h3, .case-screen, .credential-stage, .contact-finale__orbit"
-      );
-      const revealObserver = typeof IntersectionObserver === "undefined" ? null : new IntersectionObserver(entries => {
-        for (const entry of entries) {
-          if (!entry.isIntersecting) continue;
-          entry.target.classList.add("story-revealed");
-          revealObserver.unobserve(entry.target);
-        }
-      }, { threshold: .06 });
-      revealTargets.forEach(target => revealObserver?.observe(target));
-
-      chapters.forEach((chapter, index) => {
-        // The light wash moves on a different plane from the heading. It
-        // remains behind the content so it never compromises text contrast.
-        gsap.fromTo(chapter, { "--scene-wash-y": "-24%", "--scene-wash-x": index % 2 ? "76%" : "24%" }, {
-          "--scene-wash-y": "90%", "--scene-wash-x": index % 2 ? "24%" : "76%",
-          ease: "none",
-          scrollTrigger: { trigger: chapter, start: "top bottom", end: "bottom top", scrub: true },
-        });
-
+    // Only the project chapter retains scroll-linked ambient movement.
+    // The workstation has its own independent ScrollTrigger in Hero.
+    const context = gsap.context(() => {
+      const projects = story.querySelector("#projects");
+      if (projects) gsap.fromTo(projects, { "--scene-wash-y": "-24%", "--scene-wash-x": "24%" }, {
+        "--scene-wash-y": "90%", "--scene-wash-x": "76%",
+        ease: "none",
+        scrollTrigger: { trigger: projects, start: "top bottom", end: "bottom top", scrub: true },
       });
-      const divider = story.querySelector(".story-divider__line");
-      if (divider) gsap.fromTo(divider, { scaleX: 0.08, transformOrigin: "left center" }, {
-        scaleX: 1, ease: "none",
-        scrollTrigger: { trigger: divider.parentElement, start: "top bottom", end: "top 45%", scrub: true },
-      });
-      return () => {
-        revealObserver?.disconnect();
-        revealTargets.forEach(target => target.classList.remove("story-revealed"));
-      };
-    });
+    }, story);
 
     // Archive expansion, font loading and image sizing can move later scenes.
     let refreshFrame;
@@ -110,7 +126,7 @@ export default function App() {
     return () => {
       observer.disconnect();
       cancelAnimationFrame(refreshFrame);
-      media.revert();
+      context.revert();
     };
   }, [story, reducedMotion]);
 

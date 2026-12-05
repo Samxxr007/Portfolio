@@ -88,6 +88,12 @@ function CaseMotif({ motif }) {
 function ProjectCase({ project, index, total, reducedMotion, onDetails }) {
     const direction = caseDirections[project.id];
     const stage = useRef(null);
+    const header = useRef(null);
+    const capture = useRef(null);
+    const { scrollYProgress: headingProgress } = useScroll({ target: header, offset: ["start 97%", "start 66%"] });
+    const { scrollYProgress: captureProgress } = useScroll({ target: capture, offset: ["start 98%", "start 64%"] });
+    const titleOpacity = useTransform(headingProgress, [0, 1], [.25, 1]);
+    const mediaOpacity = useTransform(captureProgress, [0, 1], [.4, 1]);
     const { scrollYProgress } = useScroll({ target: stage, offset: ["start end", "center center"] });
     const progress = useTransform(scrollYProgress, [0, 1], [.12, 1]);
     const number = String(index + 1).padStart(2, "0");
@@ -95,7 +101,7 @@ function ProjectCase({ project, index, total, reducedMotion, onDetails }) {
     return (
         <article id={`case-${project.id}`} className={`project-case project-case--${direction.motif}`} style={{ "--case-accent": direction.accent, "--case-atmosphere": direction.atmosphere }} aria-labelledby={`case-title-${project.id}`}>
             <div className="case-atmosphere" aria-hidden="true" />
-            <header className="case-header">
+            <Motion.header ref={header} className="case-header case-scroll-reveal" style={reducedMotion ? undefined : { opacity: titleOpacity }}>
                 <div>
                     <div className="case-kicker"><span>CASE {number} / {String(total).padStart(2,"0")}</span><span>{direction.label}</span></div>
                     <div className="case-title-mask">
@@ -107,17 +113,17 @@ function ProjectCase({ project, index, total, reducedMotion, onDetails }) {
                     <span className="case-status"><i />{project.status}</span>
                     <span className="case-subtitle">{project.subtitle}</span>
                 </div>
-            </header>
+            </Motion.header>
             <div className="case-layout" ref={stage}>
                 <div className="case-primary">
-                    <figure className="case-screen">
+                    <Motion.figure ref={capture} className="case-screen case-scroll-reveal" style={reducedMotion ? undefined : { opacity: mediaOpacity }}>
                         <div className="case-media-label"><span className="case-record-dot" /> <span>01 / APPLICATION CAPTURE</span><span>ORIGINAL INTERFACE</span></div>
                         <a href={image} target="_blank" rel="noopener noreferrer" className="case-screen__link" aria-label={`Open full-size ${project.title} screenshot`}>
                             <img src={image} loading="lazy" decoding="async" width="1280" height="800" alt={`${project.title}: ${direction.detail}`} />
                             <span className="case-expand"><Maximize2 size={15} aria-hidden="true" /> Full screen</span>
                         </a>
                         <figcaption><span>{direction.detail}</span><ArrowUpRight size={15} aria-hidden="true" /></figcaption>
-                    </figure>
+                    </Motion.figure>
                     <div className="case-process" aria-label="Conceptual system workflow">
                         <div className="case-process__label"><span>HOW IT WORKS</span><span>CONCEPTUAL WORKFLOW</span></div>
                         <div className="case-process__track"><Motion.div style={{ scaleX: reducedMotion ? 1 : progress }} /><span /><span /><span /></div>
