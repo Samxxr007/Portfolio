@@ -56,7 +56,7 @@ function Dialog({ children, close }) {
 function Hero({ exploded, toggle }) {
   return <section className="hero" id="home"><div className="shell hero-shell">
     <div className="hero-line"><span className="meta"><i/>Developer portfolio</span><span className="meta">Chennai, India <span className="geo">/ 13.08° N</span></span></div>
-    <h1>Sameer <span>Ahmed G<span className="dot">.</span></span></h1>
+    <h1><span className="hero-first">Sameer </span><span className="hero-last">Ahmed G<span className="dot">.</span></span></h1>
     <div className="hero-drawing">
       <div className="plot" aria-hidden="true"/><div className="scene-slot hero-slot" data-scene="home" aria-hidden="true"><img className="still" src={exploded ? "/studies/expanded.webp" : "/studies/core.webp"} alt="" fetchPriority="high"/></div>
       <span className="drawing-key meta">Fig. 01 <b>/</b> Signal core</span>

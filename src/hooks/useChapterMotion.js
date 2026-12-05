@@ -1,10 +1,11 @@
 import { useEffect } from "react";
 
-const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
+const clamp = (v, min, max) => (v < min ? min : v > max ? max : v);
 
 /**
- * Drives per-chapter CSS custom properties (--p, --hero-exit) from native scroll
- * progress without running an idle animation loop.
+ * Drives per-chapter CSS custom properties (--p for 0..1 entrance reveal,
+ * --scroll for -1..1 continuous parallax, and --hero-exit for 0..1 hero exit)
+ * from native scroll progress without running an idle animation loop.
  */
 export function useChapterMotion(still) {
   useEffect(() => {
@@ -14,7 +15,10 @@ export function useChapterMotion(still) {
 
     if (still) {
       if (home) home.style.setProperty("--hero-exit", "0");
-      chapters.forEach((el) => el.style.setProperty("--p", "1"));
+      chapters.forEach((el) => {
+        el.style.setProperty("--p", "1");
+        el.style.setProperty("--scroll", "0");
+      });
       return;
     }
 
@@ -24,16 +28,19 @@ export function useChapterMotion(still) {
       const vh = window.innerHeight || 900;
       if (home) {
         const r = home.getBoundingClientRect();
-        const hold = Math.min(90, r.height * 0.11);
-        const span = Math.max(200, r.height * 0.72);
-        const exit = clamp01((-r.top - hold) / span);
+        const hold = Math.min(60, r.height * 0.07);
+        const span = Math.max(200, r.height * 0.78);
+        const exit = clamp((-r.top - hold) / span, 0, 1);
         home.style.setProperty("--hero-exit", exit.toFixed(4));
       }
       for (const el of chapters) {
         const r = el.getBoundingClientRect();
-        const span = Math.max(220, vh * 0.62);
-        const p = clamp01((vh * 0.94 - r.top) / span);
+        const span = Math.max(220, vh * 0.68);
+        const p = clamp((vh * 0.96 - r.top) / span, 0, 1);
+        const mid = r.top + Math.min(r.height, vh) * 0.5;
+        const scroll = clamp((vh * 0.5 - mid) / vh, -1, 1);
         el.style.setProperty("--p", p.toFixed(4));
+        el.style.setProperty("--scroll", scroll.toFixed(4));
       }
     };
 

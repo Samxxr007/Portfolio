@@ -108,10 +108,10 @@ export function mountWorld(state) {
     const distance = fit / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)));
     if (inGallery) {
       const workRect = slot.closest("#projects")?.getBoundingClientRect();
-      const workEnter = still || !workRect ? 1 : THREE.MathUtils.clamp((innerHeight * 0.94 - workRect.top) / Math.max(220, innerHeight * 0.62), 0, 1);
-      key.position.set(-3, 4, 5);
-      key.intensity = 2.7;
-      fill.intensity = 1.3;
+      const workEnter = still || !workRect ? 1 : THREE.MathUtils.clamp((innerHeight * 0.96 - workRect.top) / Math.max(220, innerHeight * 0.68), 0, 1);
+      key.position.set(-3 + Math.sin(time * 0.35) * 1.1, 4, 5);
+      key.intensity = 2.8;
+      fill.intensity = 1.35;
       const nearest = Math.round(cameraX / 5);
       for (const index of new Set([nearest - 1, nearest, nearest + 1, opts.index])) {
         if (index >= 0 && index < exhibits.length) getModel(index);
@@ -120,35 +120,52 @@ export function mountWorld(state) {
       for (const [index, holder] of models) {
         holder.visible = Math.abs(index * 5 - cameraX) < 8;
         if (holder.visible) {
-          holder.rotation.set(pitch * 0.45 + scroll * 0.07, yaw * 0.8 + 0.13 + Math.sin(time * 0.30) * 0.035 + (1 - workEnter) * 0.25, 0);
+          holder.rotation.set(
+            pitch * 0.55 + scroll * 0.16,
+            yaw * 0.95 + 0.13 + Math.sin(time * 0.42) * 0.24 + (1 - workEnter) * 0.55,
+            Math.sin(time * 0.28) * 0.04
+          );
         }
       }
-      camera.position.set(cameraX + yaw * 0.16, pitch * 0.09 - (1 - workEnter) * 0.16, distance + (1 - workEnter) * 0.75 + Math.min(1.2, Math.abs(opts.index * 5 - cameraX) * 0.16));
+      camera.position.set(
+        cameraX + yaw * 0.20,
+        pitch * 0.11 - (1 - workEnter) * 0.28,
+        distance + (1 - workEnter) * 1.35 + Math.min(1.2, Math.abs(opts.index * 5 - cameraX) * 0.16)
+      );
       camera.lookAt(cameraX, compact ? 0.14 : 0, 0);
     } else if (closing) {
       const contactRect = slot.closest("#contact")?.getBoundingClientRect();
-      const contactP = still || !contactRect ? 1 : THREE.MathUtils.clamp((innerHeight * 0.95 - contactRect.top) / Math.max(220, innerHeight * 0.62), 0, 1);
-      const target = still ? 0.06 : 0.22 - contactP * 0.16;
+      const contactP = still || !contactRect ? 1 : THREE.MathUtils.clamp((innerHeight * 0.96 - contactRect.top) / Math.max(220, innerHeight * 0.65), 0, 1);
+      const target = still ? 0.06 : 0.48 - contactP * 0.42;
       const next = THREE.MathUtils.lerp(spread, target, ease);
       if (Math.abs(next - spread) > 0.0002) { spread = next; core.userData.spread(spread); }
-      key.position.set(-2.5 + contactP * 1.2, 3.8, 5.2);
-      key.intensity = 2.4 + contactP * 0.45;
-      fill.intensity = 1.3;
-      core.rotation.set(-0.42 + pitch + (1 - contactP) * 0.35, -0.36 + yaw + (1 - contactP) * 0.52 + Math.sin(time * 0.28) * 0.04, -0.28 - (1 - contactP) * 0.22);
-      camera.position.set(0, 0, distance * (1 + spread * 0.20 + (1 - contactP) * 0.14));
+      key.position.set(-2.5 + contactP * 2.2, 3.8 + Math.sin(time * 0.4) * 0.4, 5.2);
+      key.intensity = 2.4 + contactP * 0.55;
+      fill.intensity = 1.35;
+      core.rotation.set(
+        -0.42 + pitch + (1 - contactP) * 0.65 + Math.cos(time * 0.32) * 0.05,
+        -0.36 + yaw + (1 - contactP) * 1.15 + Math.sin(time * 0.36) * 0.16,
+        -0.28 - (1 - contactP) * 0.45
+      );
+      camera.position.set(0, 0, distance * (1 + spread * 0.22 + (1 - contactP) * 0.22));
       camera.lookAt(0, 0, 0);
     } else {
       const homeRect = slot.closest("#home")?.getBoundingClientRect();
-      const heroExit = still || !homeRect ? 0 : THREE.MathUtils.clamp((-homeRect.top - Math.min(90, homeRect.height * 0.11)) / Math.max(200, homeRect.height * 0.72), 0, 1);
-      const target = Number(opts.exploded);
+      const heroExit = still || !homeRect ? 0 : THREE.MathUtils.clamp((-homeRect.top - Math.min(60, homeRect.height * 0.07)) / Math.max(200, homeRect.height * 0.78), 0, 1);
+      const exitBreath = Math.sin(heroExit * Math.PI) * 0.36;
+      const target = Math.min(1, Number(opts.exploded) + exitBreath);
       const next = THREE.MathUtils.lerp(spread, target, ease);
       if (Math.abs(next - spread) > 0.0002) { spread = next; core.userData.spread(spread); }
-      key.position.set(-3 + heroExit * 5.2, 4 - heroExit * 1.4, 5);
-      key.intensity = 2.7 + heroExit * 0.85;
-      fill.intensity = 1.3 + heroExit * 0.45;
-      core.rotation.set(-0.52 + pitch + scroll * 0.18 + heroExit * 0.55, -0.50 + yaw + Math.sin(time * 0.30) * 0.06 + heroExit * 1.05, 0.32 + scroll * 0.14 - heroExit * 0.28);
-      camera.position.set(heroExit * 0.26, -heroExit * 0.16, distance * (1 + spread * 0.26 - heroExit * 0.10));
-      camera.lookAt(0, heroExit * 0.10, 0);
+      key.position.set(-3 + heroExit * 6.4, 4 - heroExit * 2.2, 5);
+      key.intensity = 2.7 + heroExit * 1.05;
+      fill.intensity = 1.3 + heroExit * 0.55;
+      core.rotation.set(
+        -0.52 + pitch + scroll * 0.22 + heroExit * 1.05,
+        -0.50 + yaw + Math.sin(time * 0.42) * 0.14 + heroExit * 2.35,
+        0.32 + scroll * 0.18 - heroExit * 0.55
+      );
+      camera.position.set(heroExit * 0.42, -heroExit * 0.24, distance * (1 + spread * 0.26 - heroExit * 0.18));
+      camera.lookAt(0, heroExit * 0.16, 0);
     }
     renderer.render(scene, camera);
     slot.classList.add("ready");
