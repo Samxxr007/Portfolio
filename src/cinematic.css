@@ -341,3 +341,8 @@
   .entry-editorial__photograph::after { background:linear-gradient(90deg,#101010 0%,#101010 13%,#101010b8 22%,#10101000 45%,transparent 65%),linear-gradient(0deg,#101010 0%,#10101024 25%,transparent 58%),linear-gradient(180deg,#10101055,transparent 16%); }
 }
 @media(max-width:360px) { .entry-editorial__title { font-size:clamp(44px,13vw,52px); } }
+
+/* The contact grid owns the closing whitespace. Do not stack the shared
+   chapter padding on top of it before the separate site footer. */
+.portfolio-story > #contact.story-chapter { padding-bottom:0 !important; }
+.portfolio-story > #contact.story-chapter .contact-finale__bottom { padding-bottom:clamp(28px,3vw,56px); }
