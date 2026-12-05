@@ -62,31 +62,24 @@ export default function App() {
     if (!story || reducedMotion) return undefined;
 
     const media = gsap.matchMedia();
-    media.add({ desktop: "(min-width: 768px)", mobile: "(max-width: 767px)" }, ({ conditions }) => {
-      const { desktop } = conditions;
+    media.add("all", () => {
       const chapters = story.querySelectorAll(".story-chapter:not(#home)");
-      // Start the aperture only when the actual heading enters the viewport.
-      // The default heading is always readable, even after a fast navigation
-      // jump, late image load, or a resize during a scroll.
-      const entrances = [];
-      const headingObserver = typeof IntersectionObserver === "undefined" ? null : new IntersectionObserver(entries => {
+      // Content is always laid out in its final position. Entering the
+      // viewport triggers a short opacity reveal, not a scroll-scrubbed
+      // translation or clipping mask. A skipped animation leaves it visible.
+      const revealTargets = story.querySelectorAll(
+        ".story-chapter:not(#home) .chapter-heading, .about-focus-row, .skills-field__group, .experience-entry, .case-title-mask h3, .case-screen, .credential-stage, .contact-finale__orbit"
+      );
+      const revealObserver = typeof IntersectionObserver === "undefined" ? null : new IntersectionObserver(entries => {
         for (const entry of entries) {
           if (!entry.isIntersecting) continue;
-          const title = entry.target;
-          headingObserver.unobserve(title);
-          const entrance = gsap.timeline({ defaults: { ease: "power3.out", duration: .78 } });
-          entrances.push(entrance);
-          entrance.fromTo(title, {
-            y: desktop ? 40 : 17, clipPath: "inset(78% -10% -10% -10%)",
-          }, { y: 0, clipPath: "inset(-12% -12% -12% -12%)", clearProps: "clipPath,transform" }, 0);
-          const emphasis = title.querySelector("em, .contact-outline-word");
-          if (emphasis) entrance.fromTo(emphasis, { x: desktop ? 23 : 6, skewX: -4 }, { x: 0, skewX: 0, clearProps: "transform" }, .1);
+          entry.target.classList.add("story-revealed");
+          revealObserver.unobserve(entry.target);
         }
-      }, { threshold: .08 });
-      chapters.forEach((chapter, index) => {
-        const title = chapter.querySelector(".chapter-heading");
-        if (title) headingObserver?.observe(title);
+      }, { threshold: .06 });
+      revealTargets.forEach(target => revealObserver?.observe(target));
 
+      chapters.forEach((chapter, index) => {
         // The light wash moves on a different plane from the heading. It
         // remains behind the content so it never compromises text contrast.
         gsap.fromTo(chapter, { "--scene-wash-y": "-24%", "--scene-wash-x": index % 2 ? "76%" : "24%" }, {
@@ -95,15 +88,6 @@ export default function App() {
           scrollTrigger: { trigger: chapter, start: "top bottom", end: "bottom top", scrub: true },
         });
 
-        const layers = chapter.querySelectorAll(
-          ".about-focus-row, .experience-entry, .credential-stage, .contact-finale__orbit"
-        );
-        layers.forEach(layer => {
-          gsap.fromTo(layer, { y: desktop ? 40 : 13, scale: desktop ? 0.96 : 1 }, {
-            y: 0, scale: 1, ease: "none", transformOrigin: "left center",
-            scrollTrigger: { trigger: layer, start: "top 98%", end: "top 58%", scrub: true },
-          });
-        });
       });
       const divider = story.querySelector(".story-divider__line");
       if (divider) gsap.fromTo(divider, { scaleX: 0.08, transformOrigin: "left center" }, {
@@ -111,8 +95,8 @@ export default function App() {
         scrollTrigger: { trigger: divider.parentElement, start: "top bottom", end: "top 45%", scrub: true },
       });
       return () => {
-        headingObserver?.disconnect();
-        entrances.forEach(entrance => entrance.revert());
+        revealObserver?.disconnect();
+        revealTargets.forEach(target => target.classList.remove("story-revealed"));
       };
     });
 

@@ -370,7 +370,7 @@
   .portfolio-story > #home.orbital-hero .orbital-hero__inner { position:sticky !important; top:0 !important; height:100svh; min-height:0 !important; padding-top:clamp(84px,10vh,108px) !important; padding-bottom:14px !important; }
   .portfolio-story > #home.orbital-hero .orbital-hero__composition { flex:1 1 auto; min-height:0; padding-bottom:10px; }
   .portfolio-story > #home.orbital-hero .orbital-hero__title { font-size:clamp(4.2rem,min(8.45vw,15vh),9.5rem) !important; }
-  #home .workstation-title-alt { display:block; font-size:clamp(4.2rem,min(8.45vw,15vh),9.5rem); clip-path:inset(100% -8% -8% -8%); }
+  #home .workstation-title-alt { display:block; font-size:clamp(4.2rem,min(8.45vw,15vh),9.5rem); opacity:0; }
   .portfolio-story > #home.orbital-hero .orbital-hero__artwork { height:min(66svh,710px) !important; max-height:none; }
 }
 @media(max-width:700px) {
@@ -409,3 +409,15 @@
 .portfolio-story > .story-divider .story-divider__toolkit:hover { color:#ff997b; }
 .portfolio-story > .story-divider .story-divider__toolkit:focus-visible { outline:2px solid #ff795e; outline-offset:4px; }
 .portfolio-story > .story-chapter:not(#home)::after { bottom:auto; height:min(100%,1000px); }
+
+/* Incoming content stays in natural document flow. No transforms, clipping
+   or scroll-linked progress can leave the reveal halfway through. */
+@keyframes story-opacity-reveal { from { opacity:.5; } to { opacity:1; } }
+@media(prefers-reduced-motion:no-preference) {
+  .portfolio-story .story-revealed { animation:story-opacity-reveal .48s ease-out; }
+}
+@media(min-width:1000px) and (min-height:720px) and (prefers-reduced-motion:no-preference) {
+  #home .workstation-title-frame :is(.orbital-hero__title,.workstation-title-alt) { transition:opacity .24s ease; clip-path:none; }
+  #home[data-shot=exploded] .orbital-hero__title { opacity:0; }
+  #home[data-shot=exploded] .workstation-title-alt { opacity:1; }
+}

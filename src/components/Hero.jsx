@@ -56,10 +56,7 @@ export default function Hero() {
                 },
             });
             if (wide) {
-                timeline.to(".orbital-hero__title", { y: -22, clipPath: "inset(0% -10% 106% -10%)", duration: .38 }, 0)
-                    .fromTo(".workstation-title-alt", { y: 46, clipPath: "inset(100% -8% -8% -8%)" }, { y: 0, clipPath: "inset(-8% -8% -8% -8%)", duration: .48 }, .23)
-                    .to(".orbital-hero__support", { y: -13, duration: 1 }, 0)
-                    .to(".workstation-halo", { xPercent: -18, yPercent: 15, scale: 1.17, duration: 1 }, 0);
+                timeline.to(".workstation-halo", { xPercent: -18, yPercent: 15, scale: 1.17, duration: 1 }, 0);
             } else {
                 timeline.to(".workstation-halo", { yPercent: 12, scale: 1.12, duration: 1 }, 0);
             }

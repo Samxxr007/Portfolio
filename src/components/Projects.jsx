@@ -89,9 +89,6 @@ function ProjectCase({ project, index, total, reducedMotion, onDetails }) {
     const direction = caseDirections[project.id];
     const stage = useRef(null);
     const { scrollYProgress } = useScroll({ target: stage, offset: ["start end", "center center"] });
-    const scale = useTransform(scrollYProgress, [0, 1], [.94, 1]);
-    const y = useTransform(scrollYProgress, [0, 1], [34, 0]);
-    const aperture = useTransform(scrollYProgress, [0, .85, 1], ["inset(6% 0% 6% 0% round 7px)", "inset(0% 0% 0% 0% round 7px)", "inset(0% 0% 0% 0% round 7px)"]);
     const progress = useTransform(scrollYProgress, [0, 1], [.12, 1]);
     const number = String(index + 1).padStart(2, "0");
     const image = `/project-media/${project.id}.jpg`;
@@ -102,7 +99,7 @@ function ProjectCase({ project, index, total, reducedMotion, onDetails }) {
                 <div>
                     <div className="case-kicker"><span>CASE {number} / {String(total).padStart(2,"0")}</span><span>{direction.label}</span></div>
                     <div className="case-title-mask">
-                        <Motion.h3 id={`case-title-${project.id}`} initial={reducedMotion ? false : { y: "52%" }} whileInView={{ y: 0 }} viewport={{ once: true, amount: .25 }} transition={{ duration: .8, ease: [0.22,1,0.36,1] }} >{project.title}<span>.</span></Motion.h3>
+                        <h3 id={`case-title-${project.id}`}>{project.title}<span>.</span></h3>
                     </div>
                     <p className="case-hook">{direction.hook}</p>
                 </div>
@@ -113,14 +110,14 @@ function ProjectCase({ project, index, total, reducedMotion, onDetails }) {
             </header>
             <div className="case-layout" ref={stage}>
                 <div className="case-primary">
-                    <Motion.figure className="case-screen" style={reducedMotion ? undefined : { scale, y, clipPath: aperture }}>
+                    <figure className="case-screen">
                         <div className="case-media-label"><span className="case-record-dot" /> <span>01 / APPLICATION CAPTURE</span><span>ORIGINAL INTERFACE</span></div>
                         <a href={image} target="_blank" rel="noopener noreferrer" className="case-screen__link" aria-label={`Open full-size ${project.title} screenshot`}>
                             <img src={image} loading="lazy" decoding="async" width="1280" height="800" alt={`${project.title}: ${direction.detail}`} />
                             <span className="case-expand"><Maximize2 size={15} aria-hidden="true" /> Full screen</span>
                         </a>
                         <figcaption><span>{direction.detail}</span><ArrowUpRight size={15} aria-hidden="true" /></figcaption>
-                    </Motion.figure>
+                    </figure>
                     <div className="case-process" aria-label="Conceptual system workflow">
                         <div className="case-process__label"><span>HOW IT WORKS</span><span>CONCEPTUAL WORKFLOW</span></div>
                         <div className="case-process__track"><Motion.div style={{ scaleX: reducedMotion ? 1 : progress }} /><span /><span /><span /></div>

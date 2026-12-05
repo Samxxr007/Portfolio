@@ -99,14 +99,14 @@ export default function Contact() {
                         </div>
                         <AnimatePresence mode="wait">
                             {status === "success" ? (
-                                <Motion.div key="success" className="contact-form-state" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }}>
+                                <Motion.div key="success" className="contact-form-state" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
                                     <CheckCircle2 size={32} aria-hidden="true" />
                                     <h3>Message sent.</h3>
                                     <p>Thanks for starting the conversation. I'll get back to you soon.</p>
                                     <button type="button" onClick={() => setStatus("idle")}>Send another note <ArrowDownRight size={15} /></button>
                                 </Motion.div>
                             ) : status === "error" ? (
-                                <Motion.div key="error" className="contact-form-state contact-form-state--error" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }}>
+                                <Motion.div key="error" className="contact-form-state contact-form-state--error" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
                                     <AlertCircle size={32} aria-hidden="true" />
                                     <h3>That didn't go through.</h3>
                                     <p>Try once more, or email me directly using the address above.</p>
