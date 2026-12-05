@@ -31,8 +31,9 @@ nav a:hover::after,nav a[aria-current]::after,.line-link:hover::after {transform
 .mobile-menu {display:none}
 .meta {font:500 10px/1.5 var(--mono);text-transform:uppercase;letter-spacing:.095em}
 .meta i {display:inline-block;width:7px;height:7px;border-radius:50%;background:#e6532b;margin-right:9px;vertical-align:1px}
-.hero {overflow:hidden;position:relative}
-.hero-shell {position:relative;display:flex;flex-direction:column;min-height:660px;height:min(900px,calc(100svh - 62px));padding-block:clamp(25px,4vh,48px) 28px}
+.hero {overflow:clip;position:relative;height:155svh}
+.hero-sticky {position:sticky;top:62px;height:calc(100svh - 62px);min-height:660px}
+.hero-shell {position:relative;display:flex;flex-direction:column;height:100%;max-height:900px;padding-block:clamp(25px,4vh,48px) 28px}
 .hero-line,.hero-base,.section-top,.work-heading,.work-controls,footer {justify-content:space-between;gap:20px}
 .hero-line {color:var(--muted)}
 .hero h1 {position:relative;z-index:1;text-align:center;font-weight:700;letter-spacing:-.087em;font-size:clamp(70px,min(12.4vw,21vh),224px);line-height:.90;margin:clamp(22px,4vh,50px) 0 0;white-space:nowrap}
@@ -61,13 +62,15 @@ nav a:hover::after,nav a[aria-current]::after,.line-link:hover::after {transform
 .line-link {display:inline-flex;position:relative;gap:12px;padding:9px 0;font-size:14px;font-weight:700}
 .line-link::after {bottom:5px}
 .dot,h2>span:not(.line-mask) {color:var(--orange)}
-.chapter {overflow:hidden;padding-block:clamp(72px,8.5vw,150px)}
+.chapter {overflow:clip;position:relative;padding-block:clamp(72px,8.5vw,150px)}
 h2 {font-size:clamp(60px,8.4vw,147px);font-weight:500;letter-spacing:-.087em;line-height:.98}
 h2 em,.degree em {font-family:Georgia,serif;font-weight:400;letter-spacing:-.078em}
 h3 {letter-spacing:-.045em;line-height:1.08}
 .intro {font-size:clamp(21px,2.25vw,36px);line-height:1.25;letter-spacing:-.045em}
 .profile {background:#d9ddd2}
-.profile-layout {display:grid;grid-template-columns:minmax(180px,.78fr) 1.4fr;align-items:center;gap:clamp(35px,10vw,165px)}
+.profile-kinetic {position:absolute;top:10%;left:0;white-space:nowrap;font-size:clamp(88px,13vw,210px);font-weight:700;letter-spacing:-.06em;line-height:1;color:rgba(25,27,25,.045);pointer-events:none;user-select:none;z-index:0}
+.profile-kinetic::before {content:"HARDWARE · SOFTWARE · SIGNAL · HARDWARE · SOFTWARE · SIGNAL · "}
+.profile-layout {position:relative;z-index:1;display:grid;grid-template-columns:minmax(180px,.78fr) 1.4fr;align-items:center;gap:clamp(35px,10vw,165px)}
 .portrait {max-width:400px;align-self:end;position:relative}
 .portrait-frame {overflow:hidden;position:relative}
 .portrait-frame img {display:block;width:100%;height:auto;filter:grayscale(100%);aspect-ratio:4/4.5;object-fit:cover}
@@ -79,6 +82,8 @@ h3 {letter-spacing:-.045em;line-height:1.08}
 .profile .intro+p {max-width:580px;line-height:1.6;margin:20px 0 15px;color:#41453e}
 .work {color:#f3f1e8;background:#1b1e1c;--rule:#494d47}
 .work .section-top {border-bottom:1px solid var(--rule);padding-bottom:16px;color:#ccd0c6}
+.work-marquee {position:relative;overflow:hidden;border-bottom:1px solid var(--rule);height:32px;color:#8e9488;font:500 11px/32px var(--mono);letter-spacing:.14em;white-space:nowrap}
+.work-marquee::before {content:"VOXRELAY · SIGNALWEAVE · PRASHIKSHAN · CITYCLEAN360 · ROADGUARD AI · INDIAX · AUTOSHIP · AEROSIM · VOXRELAY · SIGNALWEAVE · PRASHIKSHAN · CITYCLEAN360 · ROADGUARD AI · INDIAX · AUTOSHIP · AEROSIM · ";position:absolute;top:0;left:0;will-change:transform}
 .work-heading {margin:24px 0 36px;align-items:flex-end}
 .work-heading h2 span {color:#ff794c}
 .exhibit {display:grid;grid-template-columns:1.18fr 1fr;--plate:#b9c6b6;--plate-ink:#20291f}
@@ -174,7 +179,10 @@ footer a {display:flex;align-items:center;gap:8px;padding:8px 0}
 .certificate-image {width:100%;max-height:58vh;object-fit:contain}
 @keyframes type-in {from {transform:translateY(13%);clip-path:inset(0 0 65% 0)}to {transform:none;clip-path:inset(-10%)}}
 @keyframes page-in {from {opacity:.25;transform:translate3d(0,18px,0)}to {opacity:1;transform:none}}
+@keyframes marquee-scroll {from {transform:translate3d(0,0,0)}to {transform:translate3d(-50%,0,0)}}
 @media(prefers-reduced-motion:no-preference) {
+  html:not([data-motion=off]) .work-marquee::before {animation:marquee-scroll 26s linear infinite}
+  html:not([data-motion=off]) .profile-kinetic {transform:translate3d(calc(var(--scroll,0) * -14vw),0,0)}
   html:not([data-motion=off]) .hero h1 {animation:type-in .76s cubic-bezier(.22,.72,.2,1) both}
   html:not([data-motion=off]) .hero-first {transform:translate3d(calc(var(--hero-exit,0) * -8vw),calc(var(--hero-exit,0) * -36px),0);opacity:calc(1 - var(--hero-exit,0) * .72)}
   html:not([data-motion=off]) .hero-last {transform:translate3d(calc(var(--hero-exit,0) * 8vw),calc(var(--hero-exit,0) * -54px),0);opacity:calc(1 - var(--hero-exit,0) * .72)}
@@ -206,20 +214,26 @@ footer a {display:flex;align-items:center;gap:8px;padding:8px 0}
   html:not([data-motion=off]) .closing-art {transform:scale(calc(.86 + var(--p,1) * .14))}
   html:not([data-motion=off]) .contact :is(.contact-mail,.actions) {opacity:calc(.25 + clamp(0,var(--p,1) * 1.45,1) * .75);transform:translate3d(0,calc((1 - clamp(0,var(--p,1) * 1.45,1)) * 28px),0)}
 }
+html[data-motion=off] .hero {height:auto}
+html[data-motion=off] .hero-sticky {position:static;height:auto}
 html[data-motion=off] *,html[data-motion=off] *::before,html[data-motion=off] *::after {animation:none!important;transition:none!important}
 @media(max-width:850px) {
   .header-inner {height:54px}.mobile-menu {display:flex;align-items:center;gap:8px;font-size:14px;min-height:44px}
   nav {display:none;position:absolute;left:0;right:0;top:100%;background:var(--paper);border-bottom:1px solid var(--rule);padding:16px 5%;max-height:calc(100svh - 54px);overflow:auto}
   nav.open {display:grid;grid-template-columns:1fr 1fr;gap:6px 20px}nav a {font-size:16px;padding:12px 0}
   nav .resume {justify-self:start}.motion-toggle {margin:0}
-  .hero-shell {height:min(830px,calc(100svh - 54px));min-height:590px}
+  .hero {height:135svh}
+  .hero-sticky {top:54px;height:calc(100svh - 54px);min-height:590px}
+  .hero-shell {height:100%;max-height:830px}
   .profile-layout {gap:36px}.gallery-slot {min-height:325px}
   .tool-layout,.journey-layout,.certificates {gap:30px}
 }
 @media(max-width:640px) {
   :root {scroll-padding-top:64px}
   .shell,.header-inner {width:calc(100% - 36px)}
-  .hero-shell {min-height:606px;height:calc(100svh - 54px);max-height:790px;padding-block:22px 23px}
+  .hero {height:130svh}
+  .hero-sticky {min-height:606px;max-height:790px}
+  .hero-shell {min-height:606px;height:100%;max-height:790px;padding-block:22px 23px}
   .hero h1 {font-size:clamp(64px,16.6vw,104px);text-align:left;letter-spacing:-.08em;line-height:.87;margin-top:25px;white-space:normal}
   .hero h1>.hero-last {display:block;text-align:right}
   .hero-drawing {min-height:160px}.hero-slot {left:-4%;right:-4%;top:-8%;bottom:0}

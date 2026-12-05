@@ -28,9 +28,8 @@ export function useChapterMotion(still) {
       const vh = window.innerHeight || 900;
       if (home) {
         const r = home.getBoundingClientRect();
-        const hold = Math.min(60, r.height * 0.07);
-        const span = Math.max(200, r.height * 0.78);
-        const exit = clamp((-r.top - hold) / span, 0, 1);
+        const runway = Math.max(240, r.height - vh * 0.55);
+        const exit = clamp(-r.top / runway, 0, 1);
         home.style.setProperty("--hero-exit", exit.toFixed(4));
       }
       for (const el of chapters) {

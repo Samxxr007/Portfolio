@@ -151,7 +151,7 @@ export function mountWorld(state) {
       camera.lookAt(0, 0, 0);
     } else {
       const homeRect = slot.closest("#home")?.getBoundingClientRect();
-      const heroExit = still || !homeRect ? 0 : THREE.MathUtils.clamp((-homeRect.top - Math.min(60, homeRect.height * 0.07)) / Math.max(200, homeRect.height * 0.78), 0, 1);
+      const heroExit = still || !homeRect ? 0 : THREE.MathUtils.clamp(-homeRect.top / Math.max(240, homeRect.height - innerHeight * 0.55), 0, 1);
       const exitBreath = Math.sin(heroExit * Math.PI) * 0.36;
       const target = Math.min(1, Number(opts.exploded) + exitBreath);
       const next = THREE.MathUtils.lerp(spread, target, ease);

@@ -54,7 +54,7 @@ function Dialog({ children, close }) {
 }
 
 function Hero({ exploded, toggle }) {
-  return <section className="hero" id="home"><div className="shell hero-shell">
+  return <section className="hero" id="home"><div className="hero-sticky"><div className="shell hero-shell">
     <div className="hero-line"><span className="meta"><i/>Developer portfolio</span><span className="meta">Chennai, India <span className="geo">/ 13.08° N</span></span></div>
     <h1><span className="hero-first">Sameer </span><span className="hero-last">Ahmed G<span className="dot">.</span></span></h1>
     <div className="hero-drawing">
@@ -63,7 +63,7 @@ function Hero({ exploded, toggle }) {
       <button className="explode meta" aria-pressed={exploded} onClick={toggle}>{exploded ? <Minus size={15}/> : <Focus size={15}/>} {exploded ? "Assemble" : "Explode view"}</button>
     </div>
     <div className="hero-base"><div><p className="meta"><i/>Software developer & IT student</p><p className="hero-statement">From an interface<br/>to a physical signal.</p></div><a className="button" href="#projects">Explore projects <ArrowDownRight/></a></div>
-  </div></section>;
+  </div></div></section>;
 }
 
 export default function App() {

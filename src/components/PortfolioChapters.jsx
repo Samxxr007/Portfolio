@@ -4,7 +4,7 @@ import { experiences, certificates, skillGroups } from "../data/profile";
 import { appliedSkills, exhibits, twoDigits } from "../data/exhibition";
 
 export function Profile() {
-  return <section id="about" className="profile chapter"><div className="shell profile-layout">
+  return <section id="about" className="profile chapter"><div className="profile-kinetic" aria-hidden="true"/><div className="shell profile-layout">
     <figure className="portrait"><div className="portrait-frame"><img src="/portrait.webp" alt="Sameer Ahmed G." width="760" height="760" loading="lazy"/></div><figcaption className="meta">Sameer Ahmed G. <span>Chennai, IN</span></figcaption></figure>
     <div className="profile-copy"><p className="meta"><i/>Profile</p><h2><span className="line-mask"><span>Beyond the</span></span> <span className="line-mask"><span><em>screen.</em></span></span></h2>
       <p className="intro">I’m an Information Technology student in Chennai who likes seeing software do something in the physical world.</p>

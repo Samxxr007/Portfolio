@@ -29,6 +29,7 @@ export default function ProjectExhibition({ index, select, openProject }) {
   return <section id="projects" className="work chapter">
     <div className="shell">
       <div className="section-top"><span className="meta"><i/>Project exhibition</span><span className="meta">{twoDigits(exhibits.length)} builds</span></div>
+      <div className="work-marquee" aria-hidden="true"/>
       <div className="work-heading"><h2>Selected work<span>.</span></h2><a className="line-link" href="#project-index">Browse index <ArrowDownRight/></a></div>
       <div className={'exhibit exhibit-' + (studies[p.id] ? p.id : 'archive')}>
         <div className="exhibit-art">
