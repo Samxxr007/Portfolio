@@ -31,6 +31,15 @@ export default function App() {
   }, [isLoading]);
 
   useEffect(() => {
+    if (!story || isLoading || !location.hash) return;
+    const frame = requestAnimationFrame(() => {
+      const target = document.getElementById(location.hash.slice(1));
+      target?.scrollIntoView({ behavior: "instant" });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [story, isLoading]);
+
+  useEffect(() => {
     if (!story || reducedMotion) return undefined;
 
     const media = gsap.matchMedia();

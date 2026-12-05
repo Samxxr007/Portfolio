@@ -1,6 +1,6 @@
 export const categories = ["All", "AI & Machine Learning", "Full Stack & Web", "Systems & DevOps"];
 
-export const projects = [
+const originalProjects = [
     {
         id: "indiax",
         number: "01",
@@ -9,7 +9,7 @@ export const projects = [
         category: "AI & Machine Learning",
         status: "SIH 2026 Prototype",
         metric: "7 ML Models • 100% PHI Precision",
-        featured: true,
+        featured: false,
         tagline: "Connecting crop pesticides, livestock antimicrobials, and regulatory compliance through trained ML inference.",
         description: "SIH 2026 unified farm-level chemical intelligence and cross-domain traceability platform connecting crop pesticides, livestock antimicrobials, and regulatory compliance with 7 trained Scikit-Learn/XGBoost models.",
         architecture: "React & TypeScript Frontend → FastAPI Gateway → Scikit-Learn/XGBoost Inference Engine → Prisma ORM & PostgreSQL DB",
@@ -30,7 +30,7 @@ export const projects = [
         category: "AI & Machine Learning",
         status: "Real-Time AI",
         metric: "YOLOv11 • <45ms CCTV GIS Tracking",
-        featured: true,
+        featured: false,
         tagline: "Sub-45ms computer vision pipeline identifying road surface hazards from municipal video feeds with GIS geotagging.",
         description: "Intelligent Smart City road surface damage detection and predictive maintenance planning system utilizing municipal CCTV video streams, YOLOv11 Computer Vision, and interactive Leaflet GIS mapping.",
         architecture: "Municipal CCTV Feed → OpenCV Frame Extraction → YOLOv11 Damage Detector (<45ms) → FastAPI GIS Spatial Service → Leaflet UI",
@@ -50,7 +50,7 @@ export const projects = [
         category: "AI & Machine Learning",
         status: "Live Production",
         metric: "AI Demand Forecast • Direct Marketplace",
-        featured: true,
+        featured: false,
         tagline: "Direct B2B auction platform eliminating middlemen for coastal fishing communities with oceanographic demand intelligence.",
         description: "Mobile-first Next.js 14 application for coastal Indian fishermen in Tamil Nadu & Kerala featuring AI-powered marine demand forecasting, real-time ocean data, and direct bulk buyer matchmaking.",
         architecture: "Next.js 14 App Router → AI Time-Series Forecaster → Real-Time Oceanography API → Direct Bulk Buyer Match Engine",
@@ -71,7 +71,7 @@ export const projects = [
         category: "Systems & DevOps",
         status: "CI/CD Ecosystem",
         metric: "100% Automated Build & Deploy",
-        featured: true,
+        featured: false,
         tagline: "Automated microservice containerization, testing matrix, and zero-downtime deployment pipeline.",
         description: "Production-grade CI/CD ecosystem designed for automated containerization, unit testing, and continuous deployment of Next.js microservices using Docker and GitHub Actions workflows.",
         architecture: "Git Push → GitHub Actions Matrix Test → Docker Multi-Stage Image Build → Container Registry → Automated Production Deploy",
@@ -224,3 +224,57 @@ export const projects = [
         github: "https://github.com/Samxxr007/Cityclean360"
     }
 ];
+
+const newProjects = [
+    {
+        id: "waresync", title: "WareSync", subtitle: "Decentralized Warehouse Robot Coordination",
+        category: "Systems & DevOps", status: "SIH 2026 Prototype", featured: true,
+        metric: "AMR FLEET · 3D DIGITAL TWIN",
+        description: "Autonomous mobile robot coordination with distributed safe-interval path planning, peer-to-peer intent negotiation, and a multi-floor warehouse digital twin.",
+        architecture: "AMR agents → Local SIPP planning → Peer-to-peer intent negotiation → Warehouse simulation → React Three Fiber dashboard",
+        highlights: ["Distributed motion planning and conflict negotiation", "Multi-floor warehouse simulation and fleet inspector", "Scenario-driven robot coordination demonstrations"],
+        tags: ["React", "TypeScript", "React Three Fiber", "Zustand", "Recharts"],
+        github: "https://github.com/Samxxr007/WareSync-SIH"
+    },
+    {
+        id: "procureflow", title: "ProcureFlow", subtitle: "Procurement ERP & Intelligent Quality Assurance",
+        category: "Full Stack & Web", status: "ERP & QA Platform", featured: true,
+        metric: "PROCURE-TO-PAY · ADAPTIVE TESTING",
+        description: "A role-aware procurement management ERP spanning requisitions, approvals, purchase orders, receipts, invoice verification and payments, with intelligent QA and regression testing.",
+        architecture: "React console → Express API → Prisma / SQLite → Python FastAPI ML service",
+        highlights: ["End-to-end procure-to-pay workflow", "Role-based authorization and stateful test catalog", "Predictive regression selection and adaptive execution"],
+        tags: ["React", "TypeScript", "Express", "Prisma", "FastAPI", "Python"],
+        github: "https://github.com/Samxxr007/ProcureFlow-Procurement-Purchase-Management-ERP"
+    },
+    {
+        id: "signalweave", title: "SignalWeave", subtitle: "Product Feedback & Design Intelligence",
+        category: "AI & Machine Learning", status: "Intelligence Platform", featured: true,
+        metric: "FEEDBACK SIGNALS · DESIGN INSIGHTS",
+        description: "A product intelligence platform that transforms fragmented feedback into structured signals and actionable design insights, with an editorial analytics dashboard and synthetic demonstration data.",
+        architecture: "React / TypeScript dashboard → API → Feedback processing → Structured design intelligence",
+        highlights: ["Feedback analysis and structured signal exploration", "Responsive product intelligence dashboard", "Clearly labeled synthetic demonstration data"],
+        tags: ["React", "TypeScript", "FastAPI", "Recharts", "Framer Motion"],
+        github: "https://github.com/Samxxr007/SignalWeave-Product-Feedback-Design-Intelligence-Platform"
+    },
+    {
+        ...originalProjects.find(project => project.id === "roadguard"),
+        featured: true, status: "Computer Vision Prototype",
+        metric: "CCTV · SPATIAL DETECTION",
+        description: "A smart-city road surface damage detection and maintenance planning prototype with computer vision, CCTV monitoring, geospatial tracking and a demonstration dashboard.",
+        architecture: "Image or video input → Computer vision detection → FastAPI service → GIS and maintenance console",
+        highlights: ["Road damage detection and severity classification", "Spatial monitoring and maintenance planning", "Interactive dashboard with simulated demonstration data"]
+    },
+    {
+        id: "aerosim", title: "AeroSim", subtitle: "Aircraft Component Digital Twin",
+        category: "AI & Machine Learning", status: "Engineering Research Demo", featured: true,
+        metric: "PHYSICS MODELS · COMPONENT HEALTH",
+        description: "A research prototype for aircraft component health estimation, combining historical flight observations, physics-based degradation models, evidence-gated updates and an interactive aircraft digital twin.",
+        architecture: "React 3D fleet console → FastAPI → Physics and evidence models → SQLite",
+        highlights: ["Interactive fleet and component registry", "Flight-linked observations and model evolution", "Synthetic demonstration dataset; not certified maintenance guidance"],
+        tags: ["React", "TypeScript", "Three.js", "FastAPI", "NumPy", "SciPy"],
+        github: "https://github.com/Samxxr007/AEROSIM"
+    }
+];
+
+export const projects = [...newProjects, ...originalProjects.filter(project => project.id !== "roadguard")]
+    .map((project, index) => ({ ...project, number: String(index + 1).padStart(2, "0") }));

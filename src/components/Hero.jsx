@@ -121,7 +121,7 @@ export default function Hero() {
                         <div ref={artworkRef} className="orbital-hero__artwork" aria-hidden="true">
                             <div className="orbital-hero__artwork-caption">
                                 <span>ORBITAL ARCHIVE / 001</span>
-                                <span>SYSTEMS IN MOTION</span>
+                                <span>CPU · CIRCUIT BOARD</span>
                             </div>
                             <Suspense fallback={<div className="cinema-loading-orbit" />}>
                                 <CinematicStage mode="hero" />

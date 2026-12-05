@@ -1,73 +1,49 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { ArrowDown, ArrowUpRight } from "lucide-react";
+import { useReducedMotion } from "../hooks/useReducedMotion";
 
 export default function Preloader({ onComplete }) {
-    const [isExiting, setIsExiting] = useState(false);
+    const [exiting, setExiting] = useState(false);
+    const started = useRef(false);
+    const timer = useRef(null);
+    const touchY = useRef(null);
+    const reduced = useReducedMotion();
+    const enter = useCallback(() => {
+        if (started.current) return;
+        started.current = true;
+        setExiting(true);
+        timer.current = window.setTimeout(onComplete, reduced ? 0 : 650);
+    }, [onComplete, reduced]);
 
     useEffect(() => {
-        // Fast, brief editorial entrance
-        const timer = setTimeout(() => {
-            setIsExiting(true);
-            setTimeout(onComplete, 350);
-        }, 750);
-
-        const handleKeyDown = (e) => {
-            if (e.key === "Escape") {
-                setIsExiting(true);
-                setTimeout(onComplete, 80);
-            }
-        };
-
-        window.addEventListener("keydown", handleKeyDown);
-        return () => {
-            clearTimeout(timer);
-            window.removeEventListener("keydown", handleKeyDown);
-        };
-    }, [onComplete]);
-
-    const handleSkip = () => {
-        setIsExiting(true);
-        setTimeout(onComplete, 80);
-    };
+        const wheel = e => { if (e.deltaY > 10) { e.preventDefault(); enter(); } };
+        const key = e => { if (["Enter", "ArrowDown", "PageDown", "Escape"].includes(e.key) || e.code === "Space") { e.preventDefault(); enter(); } };
+        const start = e => { touchY.current = e.touches[0]?.clientY ?? null; };
+        const end = e => { if (touchY.current !== null && touchY.current - e.changedTouches[0]?.clientY > 45) enter(); touchY.current = null; };
+        window.addEventListener("wheel", wheel, { passive: false });
+        window.addEventListener("keydown", key);
+        window.addEventListener("touchstart", start, { passive: true });
+        window.addEventListener("touchend", end, { passive: true });
+        return () => { window.removeEventListener("wheel", wheel); window.removeEventListener("keydown", key); window.removeEventListener("touchstart", start); window.removeEventListener("touchend", end); };
+    }, [enter]);
+    useEffect(() => () => window.clearTimeout(timer.current), []);
 
     return (
-        <div
-            className={`fixed inset-0 z-[100] flex flex-col items-center justify-center bg-[#F5F1E8] text-[#151515] select-none cursor-pointer transition-opacity duration-300 ${
-                isExiting ? "opacity-0 pointer-events-none" : "opacity-100"
-            }`}
-            onClick={handleSkip}
-            aria-label="The Orbital Archive Preloader. Click to enter immediately."
-        >
-            <div className="flex flex-col items-center max-w-sm px-6 text-center">
-                {/* Monogram / Brand Mark */}
-                <div className="w-14 h-14 rounded-2xl bg-[#EAE5DC] border border-[#D8D4CC] flex items-center justify-center mb-6 shadow-sm relative">
-                    <span className="font-display font-black text-2xl text-[#151515]">S</span>
-                    <span className="absolute bottom-2.5 right-2.5 h-1.5 w-1.5 rounded-full bg-[#FF4F2B]" />
+        <section className={`entry-screen ${exiting ? "entry-screen--exit" : ""}`} aria-label="Portfolio entrance">
+            <div className="entry-top"><span><i /> PORTFOLIO / 2026</span><span>CHENNAI · INDIA</span></div>
+            <div className="entry-main">
+                <div className="entry-copy">
+                    <p className="entry-kicker">ENGINEERING DIGITAL EXPERIENCES</p>
+                    <h1><span>SAMEER</span><span>AHMED G<span className="entry-dot">.</span></span></h1>
+                    <p className="entry-subtitle">Developer · Systems thinker · Builder</p>
+                    <button type="button" className="entry-button" onClick={enter}>Enter portfolio <ArrowUpRight size={22} aria-hidden="true" /></button>
                 </div>
-
-                {/* Subtitle Telemetry */}
-                <span className="font-mono text-[10px] tracking-[0.3em] uppercase text-[#6B6861] mb-1">
-                    PORTFOLIO // 2026
-                </span>
-
-                {/* Main Name */}
-                <h1 className="font-display font-bold text-xl text-[#151515] tracking-tight uppercase mb-6">
-                    The Orbital Archive
-                </h1>
-
-                {/* Signal Orange Loading Track */}
-                <div className="w-44 h-[2px] bg-[#D8D4CC] rounded-full overflow-hidden mb-4">
-                    <div
-                        className="h-full rounded-full transition-all duration-600 ease-out bg-[#FF4F2B]"
-                        style={{
-                            width: isExiting ? "100%" : "85%"
-                        }}
-                    />
+                <div className="entry-portrait-wrap">
+                    <div className="entry-portrait"><img src="/sameer-ahmed-g.jpg" alt="Portrait of Sameer Ahmed G" fetchPriority="high" /></div>
+                    <span className="entry-portrait-label">01 / THE PERSON BEHIND THE CODE</span>
                 </div>
-
-                <span className="font-mono text-[9px] text-[#6B6861] tracking-wider">
-                    CLICK OR PRESS ESC TO ENTER
-                </span>
             </div>
-        </div>
+            <button className="entry-scroll" type="button" onClick={enter}><ArrowDown size={19} aria-hidden="true" /> SCROLL OR SWIPE UP TO ENTER</button>
+        </section>
     );
 }

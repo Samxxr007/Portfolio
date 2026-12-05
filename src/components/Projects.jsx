@@ -6,7 +6,40 @@ import { useReducedMotion } from "../hooks/useReducedMotion";
 import { projects, categories } from "../data/projects";
 
 const CinematicStage = lazy(() => import("./scene/CinematicStage"));
-const sceneLabels = { indiax: "Molecular intelligence", roadguard: "Spatial detection", fishconnect: "Ocean intelligence", autoship: "Deployment systems" };
+const sceneLabels = { waresync: "Autonomous mobile robot", procureflow: "Transaction server rack", signalweave: "Digital signal analyzer", roadguard: "CCTV spatial detection", aerosim: "Engine turbine assembly" };
+
+const mediaCaptions = {
+    waresync: "Warehouse digital twin and autonomous robot simulation",
+    procureflow: "Procurement operations and intelligent quality lab",
+    signalweave: "Product feedback analytics and design intelligence",
+    roadguard: "Road monitoring and detection console · simulated data",
+    aerosim: "Interactive aircraft fleet and component health registry · synthetic data",
+};
+const projectMedia = new Set(Object.keys(mediaCaptions));
+function ProjectMedia({ project }) {
+    const image = projectMedia.has(project.id) ? `/project-media/${project.id}.jpg` : null;
+    const video = projectMedia.has(project.id) ? `/project-media/${project.id}.mp4` : null;
+    if (!image && !video) return null;
+    return <section className="project-media" aria-label={`${project.title} actual application media`}>
+        <div className="project-media__header">
+            <div><span className="project-media__eyebrow"><i/> SOURCE-CAPTURED PRODUCT MEDIA</span><h4>Inside {project.title}<span>.</span></h4></div>
+            <p>{mediaCaptions[project.id]}<br/>Recorded from the project application using demonstration data.</p>
+        </div>
+        <div className="project-media__grid">
+            {image && <figure className="project-media__frame">
+                <a href={image} target="_blank" rel="noopener noreferrer" aria-label={`Open full-size ${project.title} screenshot`}><img src={image} alt={`${project.title} actual application interface: ${mediaCaptions[project.id]}`} loading="lazy" decoding="async" /></a>
+                <figcaption>01 / APPLICATION SCREENSHOT <ArrowUpRight size={14} aria-hidden="true"/></figcaption>
+            </figure>}
+            {video && <figure className="project-media__frame">
+                <video controls playsInline preload="none" poster={image || undefined} aria-label={`${project.title} application demo recording`}>
+                    <source src={video} type="video/mp4"/>
+                    <a href={video}>Download demonstration video</a>
+                </video>
+                <figcaption>02 / SCREEN RECORDING <span>PLAY DEMO</span></figcaption>
+            </figure>}
+        </div>
+    </section>;
+}
 
 export default function Projects() {
     const reducedMotion = useReducedMotion();
@@ -72,6 +105,7 @@ export default function Projects() {
                         <div className="cinema-gallery__index" aria-label="Choose a project">
                             {featuredProjects.map((item, index) => <button key={item.id} type="button" aria-pressed={index === featuredIndex} onClick={() => setFeaturedIndex(index)}><span>0{index + 1}</span><strong>{item.title}</strong><ArrowUpRight size={14} aria-hidden="true" /></button>)}
                         </div>
+                        <ProjectMedia key={project.id} project={project} />
                     </div>;
                 })()}
 
