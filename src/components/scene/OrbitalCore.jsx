@@ -6,23 +6,11 @@ import * as THREE from "three";
  * A sculptural laptop / systems artifact: software is the work, the signal ring
  * represents connected services, and the little nodes represent active systems.
  */
-export default function OrbitalCore({ reducedMotion = false, scrollProgressRef }) {
+export default function OrbitalCore({ reducedMotion = false }) {
     const groupRef = useRef(null);
-    const pointerTarget = useRef({ x: 0, y: -0.12 });
-
-    useEffect(() => {
-        if (reducedMotion) return undefined;
-
-        const handlePointerMove = (event) => {
-            const x = (event.clientX / window.innerWidth) * 2 - 1;
-            const y = (event.clientY / window.innerHeight) * 2 - 1;
-            pointerTarget.current.y = x * 0.16;
-            pointerTarget.current.x = y * 0.08;
-        };
-
-        window.addEventListener("pointermove", handlePointerMove, { passive: true });
-        return () => window.removeEventListener("pointermove", handlePointerMove);
-    }, [reducedMotion]);
+    // A time-driven turntable. Pointer movement and scroll do not affect the
+    // rotation; it continues smoothly whenever the hero is on screen.
+    const turn = useRef(-0.38);
 
     const materials = useMemo(() => ({
         shell: new THREE.MeshStandardMaterial({ color: "#C8C3B9", roughness: 0.35, metalness: 0.48 }),
@@ -94,19 +82,10 @@ export default function OrbitalCore({ reducedMotion = false, scrollProgressRef }
             return;
         }
 
-        // The same scroll progress that moves the hero type gently turns the
-        // whole artifact. Exponential damping avoids the visible frame-by-frame lag.
-        const progress = Math.max(0, Math.min(1, scrollProgressRef?.current ?? 0));
-        // Travel along a shallow arc while keeping the laptop screen in frame.
-        const arc = Math.sin(progress * Math.PI * 0.5);
-        state.camera.position.set(0.94 * arc, 0.44 * arc, 5.8 - 1.05 * arc);
-        state.camera.lookAt(0, 0.12 * arc, 0);
-        const targetY = pointerTarget.current.y + progress * Math.PI * 1.12;
-        const damping = 1 - Math.exp(-9.5 * delta);
-        group.rotation.y += (targetY - group.rotation.y) * damping;
-        group.rotation.x += (pointerTarget.current.x - group.rotation.x) * damping;
-        group.rotation.z += (0 - group.rotation.z) * damping;
-        group.position.y = Math.sin(state.clock.elapsedTime * 0.68) * 0.025;
+        turn.current = (turn.current + Math.min(delta, 0.05) * 0.40) % (Math.PI * 2);
+        group.rotation.set(0.12, turn.current, -0.055);
+        group.position.y = Math.sin(state.clock.elapsedTime * 0.68) * 0.035;
+
     });
 
     const lineMaterial = (name) => {

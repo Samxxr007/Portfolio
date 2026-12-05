@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { Component, useState, useEffect, useRef } from "react";
 import { Canvas } from "@react-three/fiber";
 import OrbitalCore from "./OrbitalCore";
 import SceneLighting from "./SceneLighting";
@@ -6,7 +6,13 @@ import SceneFallback from "./SceneFallback";
 import { useWebGL } from "../../hooks/useWebGL";
 import { useReducedMotion } from "../../hooks/useReducedMotion";
 
-export default function PortfolioCanvas({ className = "", scrollProgressRef }) {
+class LaptopSceneBoundary extends Component {
+    state = { failed: false };
+    static getDerivedStateFromError() { return { failed: true }; }
+    render() { return this.state.failed ? <SceneFallback /> : this.props.children; }
+}
+
+export default function PortfolioCanvas({ className = "" }) {
     const containerRef = useRef(null);
     const [isVisible, setIsVisible] = useState(true);
     const hasWebGL = useWebGL();
@@ -44,8 +50,9 @@ export default function PortfolioCanvas({ className = "", scrollProgressRef }) {
             aria-hidden="true"
             role="presentation"
         >
-            <Canvas
-                camera={{ position: [0, 0, 7.0], fov: 40 }}
+            <LaptopSceneBoundary>
+            <Canvas fallback={<SceneFallback />}
+                camera={{ position: [0, 0.1, 6.45], fov: 40 }}
                 // Active continuous rendering when in viewport; completely stopped when off-screen
                 frameloop={isVisible ? "always" : "never"}
                 dpr={[1, Math.min(typeof window !== "undefined" ? window.devicePixelRatio : 1, 1.5)]}
@@ -57,8 +64,9 @@ export default function PortfolioCanvas({ className = "", scrollProgressRef }) {
                 }}
             >
                 <SceneLighting />
-                <OrbitalCore reducedMotion={reducedMotion} scrollProgressRef={scrollProgressRef} />
+                <OrbitalCore reducedMotion={reducedMotion} />
             </Canvas>
+            </LaptopSceneBoundary>
         </div>
     );
 }

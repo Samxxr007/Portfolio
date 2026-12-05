@@ -234,7 +234,8 @@ const newProjects = [
         architecture: "AMR agents → Local SIPP planning → Peer-to-peer intent negotiation → Warehouse simulation → React Three Fiber dashboard",
         highlights: ["Distributed motion planning and conflict negotiation", "Multi-floor warehouse simulation and fleet inspector", "Scenario-driven robot coordination demonstrations"],
         tags: ["React", "TypeScript", "React Three Fiber", "Zustand", "Recharts"],
-        github: "https://github.com/Samxxr007/WareSync-SIH"
+        github: "https://github.com/Samxxr007/WareSync-SIH",
+        deploy: "https://ware-sync-two.vercel.app/"
     },
     {
         id: "procureflow", title: "ProcureFlow", subtitle: "Procurement ERP & Intelligent Quality Assurance",

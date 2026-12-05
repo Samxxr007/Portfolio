@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useLayoutEffect, useCallback } from "react";
 import { motion as Motion, AnimatePresence } from "framer-motion";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -23,20 +23,39 @@ export default function App() {
   const [story, setStory] = useState(null);
   const reducedMotion = useReducedMotion();
 
-  const handleLoadingComplete = useCallback(() => setIsLoading(false), []);
+  const handleLoadingComplete = useCallback(() => {
+    // The entry is not a section navigation. Drop stale fragments left by a
+    // previous visit, then start the story at its opening shot.
+    if (window.location.hash) window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search);
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+    setIsLoading(false);
+  }, []);
 
-  useEffect(() => {
-    document.body.style.overflow = isLoading ? "hidden" : "";
-    return () => { document.body.style.overflow = ""; };
+  useLayoutEffect(() => {
+    const root = document.documentElement;
+    if (!isLoading) {
+      window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+      return;
+    }
+    const original = { html: root.style.overflow, body: document.body.style.overflow, behavior: root.style.scrollBehavior, restoration: history.scrollRestoration };
+    root.style.overflow = "hidden";
+    root.style.scrollBehavior = "auto";
+    document.body.style.overflow = "hidden";
+    history.scrollRestoration = "manual";
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+    return () => {
+      root.style.overflow = original.html;
+      root.style.scrollBehavior = original.behavior;
+      document.body.style.overflow = original.body;
+      history.scrollRestoration = original.restoration;
+    };
   }, [isLoading]);
 
-  useEffect(() => {
-    if (!story || isLoading || !location.hash) return;
-    const frame = requestAnimationFrame(() => {
-      const target = document.getElementById(location.hash.slice(1));
-      target?.scrollIntoView({ behavior: "instant" });
-    });
-    return () => cancelAnimationFrame(frame);
+  // AnimatePresence mounts the story after the entrance exit. Reset once more
+  // when that DOM exists, before the browser paints or ScrollTrigger measures it.
+  useLayoutEffect(() => {
+    if (!story || isLoading) return;
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
   }, [story, isLoading]);
 
   useEffect(() => {

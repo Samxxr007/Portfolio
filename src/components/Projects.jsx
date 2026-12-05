@@ -1,14 +1,9 @@
-import { lazy, Suspense, useState } from "react";
+import { useState } from "react";
 import { AnimatePresence, motion as Motion } from "framer-motion";
 import { ArrowDownRight, ArrowLeft, ArrowRight, ArrowUpRight, ChevronDown, ChevronUp, Github, ScanEye } from "lucide-react";
 import ProjectSpecsModal from "./ProjectSpecsModal";
 import { useReducedMotion } from "../hooks/useReducedMotion";
 import { projects, categories } from "../data/projects";
-
-import TechnicalFallback from "./scene/TechnicalFallback";
-
-const CinematicStage = lazy(() => import("./scene/CinematicStage"));
-const sceneLabels = { waresync: "Autonomous mobile robot", procureflow: "Transaction server rack", signalweave: "Digital signal analyzer", roadguard: "CCTV spatial detection", aerosim: "Engine turbine assembly" };
 
 const mediaCaptions = {
     waresync: "Warehouse digital twin and autonomous robot simulation",
@@ -24,20 +19,20 @@ function ProjectMedia({ project }) {
     if (!image && !video) return null;
     return <section className="project-media" aria-label={`${project.title} actual application media`}>
         <div className="project-media__header">
-            <div><span className="project-media__eyebrow"><i/> SOURCE-CAPTURED PRODUCT MEDIA</span><h4>Inside {project.title}<span>.</span></h4></div>
-            <p>{mediaCaptions[project.id]}<br/>Recorded from the project application using demonstration data.</p>
+            <span className="project-media__eyebrow"><i/> ACTUAL APPLICATION / {project.title.toUpperCase()}</span>
+            <span className="project-media__capture">DEMO DATA</span>
         </div>
         <div className="project-media__grid">
-            {image && <figure className="project-media__frame">
+            {image && <figure className="project-media__frame project-media__screenshot">
                 <a href={image} target="_blank" rel="noopener noreferrer" aria-label={`Open full-size ${project.title} screenshot`}><img src={image} alt={`${project.title} actual application interface: ${mediaCaptions[project.id]}`} loading="lazy" decoding="async" /></a>
                 <figcaption>01 / APPLICATION SCREENSHOT <ArrowUpRight size={14} aria-hidden="true"/></figcaption>
             </figure>}
-            {video && <figure className="project-media__frame">
+            {video && <figure className="project-media__frame project-media__recording">
                 <video controls playsInline preload="none" poster={image || undefined} aria-label={`${project.title} application demo recording`}>
                     <source src={video} type="video/mp4"/>
                     <a href={video}>Download demonstration video</a>
                 </video>
-                <figcaption>02 / SCREEN RECORDING <span>PLAY DEMO</span></figcaption>
+                <figcaption><span>02 / SCREEN RECORDING</span><strong>See it in action.</strong><small>{mediaCaptions[project.id]}. Recorded from the actual application using demonstration data.</small></figcaption>
             </figure>}
         </div>
     </section>;
@@ -75,22 +70,21 @@ export default function Projects() {
                     const select = offset => setFeaturedIndex(i => (i + offset + featuredProjects.length) % featuredProjects.length);
                     return <div className="cinema-gallery" aria-label="Featured project exhibition">
                         <div className="cinema-gallery__rail">
-                            <span>SPATIAL EXHIBITION / {String(featuredIndex + 1).padStart(2, "0")}</span>
+                            <span>PROJECT SHOWCASE / {String(featuredIndex + 1).padStart(2, "0")}</span>
                             <div className="projects-swiper-nav">
                                 <button type="button" aria-label="Previous featured project" onClick={() => select(-1)}><ArrowLeft size={17} /></button>
                                 <button type="button" aria-label="Next featured project" onClick={() => select(1)}><ArrowRight size={17} /></button>
                             </div>
                         </div>
-                        <div className="cinema-gallery__stage">
-                            <div className="cinema-gallery__visual">
-                                <Suspense fallback={<div className="cinema-stage"><TechnicalFallback mode={project.id} /></div>}><CinematicStage mode={project.id} /></Suspense>
-                                <span className="cinema-gallery__label">CONCEPTUAL 3D STUDY / {sceneLabels[project.id] || "System architecture"}</span>
-                                <span className="cinema-gallery__number" aria-hidden="true">{String(featuredIndex + 1).padStart(2, "0")}</span>
-                            </div>
-                            <AnimatePresence mode="wait" initial={false}>
-                                <Motion.article key={project.id} className="cinema-gallery__copy" initial={reducedMotion ? false : { opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={reducedMotion ? { opacity: 1 } : { opacity: 0, y: -12 }} transition={{ duration: reducedMotion ? 0 : .24 }} aria-live="polite">
+                        <div className="cinema-gallery__index" aria-label="Choose a project">
+                            {featuredProjects.map((item, index) => <button key={item.id} type="button" aria-pressed={index === featuredIndex} onClick={() => setFeaturedIndex(index)}><span>0{index + 1}</span><strong>{item.title}</strong><ArrowUpRight size={14} aria-hidden="true" /></button>)}
+                        </div>
+                        <Motion.div key={project.id} className="cinema-gallery__stage project-showcase" initial={reducedMotion ? false : { opacity: .6 }} animate={{ opacity: 1 }} transition={{ duration: reducedMotion ? 0 : .2 }}>
+                            <ProjectMedia project={project} />
+                                <article className="cinema-gallery__copy" aria-live="polite">
                                     <div className="project-feature-meta"><span>{project.category}</span><span>{project.status}</span></div>
                                     <h3>{project.title}<span className="project-period">.</span></h3>
+                                    <p className="project-feature-subtitle">{project.subtitle}</p>
                                     <p className="project-feature-description">{project.description}</p>
                                     <div className="project-feature-tags">{project.tags.map(tag => <span key={tag}>{tag}</span>)}</div>
                                     <span className="project-feature-metric">{project.metric}</span>
@@ -98,16 +92,11 @@ export default function Projects() {
                                         <button className="project-detail-link" type="button" onClick={() => setSelectedProject(project)}><ScanEye size={15} aria-hidden="true" /> Technical notes</button>
                                         <div className="project-feature-links">
                                             {project.github && <a href={project.github} target="_blank" rel="noopener noreferrer" aria-label={`${project.title} source code`}><Github size={16} aria-hidden="true" /> Source</a>}
-                                            {project.deploy && <a href={project.deploy} target="_blank" rel="noopener noreferrer">Live build <ArrowUpRight size={15} aria-hidden="true" /></a>}
+                                            {project.deploy && <a href={project.deploy} target="_blank" rel="noopener noreferrer">{project.deploy.includes("vercel.app") ? "Live demo · Vercel" : "Live demo"} <ArrowUpRight size={15} aria-hidden="true" /></a>}
                                         </div>
                                     </div>
-                                </Motion.article>
-                            </AnimatePresence>
-                        </div>
-                        <div className="cinema-gallery__index" aria-label="Choose a project">
-                            {featuredProjects.map((item, index) => <button key={item.id} type="button" aria-pressed={index === featuredIndex} onClick={() => setFeaturedIndex(index)}><span>0{index + 1}</span><strong>{item.title}</strong><ArrowUpRight size={14} aria-hidden="true" /></button>)}
-                        </div>
-                        <ProjectMedia key={project.id} project={project} />
+                                </article>
+                        </Motion.div>
                     </div>;
                 })()}
 

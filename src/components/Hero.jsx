@@ -7,9 +7,9 @@ import { signalPulseLottie, scrollWaveLottie } from "../data/lottieAnimations";
 import ResumeModal from "./ResumeModal";
 import { useReducedMotion } from "../hooks/useReducedMotion";
 
-import TechnicalFallback from "./scene/TechnicalFallback";
+import SceneFallback from "./scene/SceneFallback";
 
-const CinematicStage = lazy(() => import("./scene/CinematicStage"));
+const PortfolioCanvas = lazy(() => import("./scene/PortfolioCanvas"));
 
 if (typeof window !== "undefined") {
     gsap.registerPlugin(ScrollTrigger);
@@ -123,10 +123,10 @@ export default function Hero() {
                         <div ref={artworkRef} className="orbital-hero__artwork" aria-hidden="true">
                             <div className="orbital-hero__artwork-caption">
                                 <span>ORBITAL ARCHIVE / 001</span>
-                                <span>CPU · CIRCUIT BOARD</span>
+                                <span>WORKSTATION · DIGITAL SYSTEMS</span>
                             </div>
-                            <Suspense fallback={<div className="cinema-stage"><TechnicalFallback /></div>}>
-                                <CinematicStage mode="hero" />
+                            <Suspense fallback={<SceneFallback />}>
+                                <PortfolioCanvas />
                             </Suspense>
                             <div className="orbital-hero__artwork-index">01 / 07</div>
                         </div>
