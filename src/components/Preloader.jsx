@@ -1,10 +1,8 @@
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowDown, ArrowUpRight } from "lucide-react";
 import { useReducedMotion } from "../hooks/useReducedMotion";
 
-const PortraitStage = lazy(() => import("./scene/PortraitStage"));
-
-export default function Preloader({ onStart, onComplete }) {
+export default function Preloader({ onComplete }) {
     const [exiting, setExiting] = useState(false);
     const started = useRef(false);
     const began = useRef(0);
@@ -16,7 +14,7 @@ export default function Preloader({ onStart, onComplete }) {
     // The entrance remains mounted until the gesture is quiet and its exit has finished.
     const settle = useCallback(() => {
         window.clearTimeout(timer.current);
-        const minimum = Math.max(0, (reduced ? 0 : 1280) - (performance.now() - began.current));
+        const minimum = Math.max(0, (reduced ? 0 : 620) - (performance.now() - began.current));
         timer.current = window.setTimeout(onComplete, Math.max(minimum, 280));
     }, [onComplete, reduced]);
 
@@ -25,10 +23,9 @@ export default function Preloader({ onStart, onComplete }) {
             started.current = true;
             began.current = performance.now();
             setExiting(true);
-            onStart?.();
         }
         settle();
-    }, [settle, onStart]);
+    }, [settle]);
 
     useEffect(() => {
         let wheelTotal = 0;
@@ -70,9 +67,7 @@ export default function Preloader({ onStart, onComplete }) {
     return (
         <section className={`entry-screen entry-editorial ${exiting ? "entry-screen--exit" : ""}`} aria-label="Portfolio entrance">
             <div className="entry-editorial__photograph" aria-hidden="true">
-                <div className="entry-editorial__still"><img src="/profile.jpg" alt="" fetchPriority="high" draggable="false" /></div>
-                {!reduced && <Suspense fallback={null}><PortraitStage began={began} started={started} /></Suspense>}
-                <div className="entry-portrait-atmosphere" />
+                <img src="/profile.jpg" alt="" fetchPriority="high" draggable="false" />
             </div>
             <header className="entry-editorial__masthead">
                 <span className="entry-editorial__brand">S<span>.</span>A<span>.</span>G</span>
