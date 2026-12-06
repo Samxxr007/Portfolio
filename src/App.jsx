@@ -1,5 +1,5 @@
 import { useState, useEffect, useLayoutEffect, useCallback } from "react";
-import { motion as Motion, AnimatePresence } from "framer-motion";
+
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Navbar from "./components/Navbar";
@@ -20,6 +20,8 @@ gsap.registerPlugin(ScrollTrigger);
 
 export default function App() {
   const [isLoading, setIsLoading] = useState(true);
+  const [isEntering, setIsEntering] = useState(false);
+  const beginEntry = useCallback(() => setIsEntering(true), []);
   const [story, setStory] = useState(null);
   const reducedMotion = useReducedMotion();
 
@@ -51,8 +53,8 @@ export default function App() {
     };
   }, [isLoading]);
 
-  // AnimatePresence mounts the story after the entrance exit. Reset once more
-  // when that DOM exists, before the browser paints or ScrollTrigger measures it.
+  // The story loads under the entrance during the dolly, but stays inert until
+  // the full input gesture has settled. Reset when the gate is removed.
   useLayoutEffect(() => {
     if (!story || isLoading) return;
     window.scrollTo({ top: 0, left: 0, behavior: "instant" });
@@ -133,15 +135,11 @@ export default function App() {
   return (
     <ThemeProvider>
       <ClickSpark sparkColor="#FF4F2B" sparkSize={10} sparkRadius={16} sparkCount={7} duration={380} easing="ease-out">
-        <AnimatePresence mode="wait">
-          {isLoading ? (
-            <Preloader key="preloader" onComplete={handleLoadingComplete} />
-          ) : (
-            <Motion.div
+          {(!isLoading || isEntering) && (
+            <div
               key="content"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 0.65, ease: [0.76, 0, 0.24, 1] }}
+              inert={isLoading ? true : undefined}
+              aria-hidden={isLoading ? true : undefined}
               className="min-h-screen text-[#151515] bg-[#F5F1E8] font-sans selection:bg-[#FF4F2B]/20 selection:text-[#151515]"
             >
               <ChapterMeter />
@@ -160,9 +158,9 @@ export default function App() {
                 <span>DESIGNED WITH INTENTION · CHENNAI, INDIA</span>
                 <a href="#home" className="story-footer__top">BACK TO TOP ↑</a>
               </footer>
-            </Motion.div>
+            </div>
           )}
-        </AnimatePresence>
+          {isLoading && <Preloader key="preloader" onStart={beginEntry} onComplete={handleLoadingComplete} />}
       </ClickSpark>
     </ThemeProvider>
   );
