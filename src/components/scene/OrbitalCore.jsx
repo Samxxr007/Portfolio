@@ -56,7 +56,7 @@ function makeDeck() {
 function makeDisplay() {
     return canvasTexture(1600,1000,(ctx,w,h)=>{
         const g=ctx.createLinearGradient(0,0,w,h);
-        g.addColorStop(0,"#344555");g.addColorStop(.44,"#526e85");g.addColorStop(1,"#2f3d50");ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
+        g.addColorStop(0,"#10151e");g.addColorStop(.44,"#253748");g.addColorStop(1,"#11121a");ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
         // Original abstract desktop wallpaper, no replica of a proprietary OS.
         for(let i=0;i<7;i++){
             ctx.save();ctx.translate(w*.57,h*.54);ctx.rotate(-.85+i*.17);
@@ -64,7 +64,7 @@ function makeDisplay() {
             a.addColorStop(0,"#101a29");a.addColorStop(.48,i%2?"#63849c":"#344e6d");a.addColorStop(.8,i%2?"#d69775":"#627d97");a.addColorStop(1,"#202d3d");
             ctx.fillStyle=a;ctx.beginPath();ctx.ellipse(0,0,730-i*54,245-i*19,0,0,Math.PI*2);ctx.fill();ctx.restore();
         }
-        const shade=ctx.createLinearGradient(0,h*.4,0,h);shade.addColorStop(0,"#080a1000");shade.addColorStop(1,"#1a263b50");ctx.fillStyle=shade;ctx.fillRect(0,0,w,h);
+        const shade=ctx.createLinearGradient(0,h*.4,0,h);shade.addColorStop(0,"#080a1000");shade.addColorStop(1,"#080a1090");ctx.fillStyle=shade;ctx.fillRect(0,0,w,h);
         ctx.fillStyle="#ffffffd9";ctx.textAlign="center";ctx.font="500 29px Arial";ctx.fillText("S A M E E R   A H M E D   G",w/2,h*.78);
         ctx.fillStyle="#d7e3eaaa";ctx.font="17px Arial";ctx.fillText("S O F T W A R E   /   S Y S T E M S   /   I N T E L L I G E N C E",w/2,h*.835);
     });
