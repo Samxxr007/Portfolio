@@ -3,13 +3,13 @@ import { Briefcase, GraduationCap, Calendar, MapPin, Sparkles, CheckCircle2 } fr
 const experiences = [
     {
         id: "truck-hai",
-        role: "React Native Developer",
-        type: "Active Internship",
+        role: "React Native Developer Intern",
+        type: "Completed Internship",
         company: "Truck Hai",
         subline: "Logistics & Freight Mobility",
         location: "India · Remote",
-        period: "Jul 2026 - Present",
-        isCurrent: true,
+        period: "Jul 2026 - Sep 2026",
+        isCurrent: false,
         icon: Briefcase,
         points: [
             { label: "Cross-Platform Mobile Engineering", desc: "Architected and built core screens for the Truck Hai driver & fleet app using React Native, Expo, TypeScript, and Go." },
