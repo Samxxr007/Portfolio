@@ -3,18 +3,22 @@
         xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://sameer-ahmed-g-portfolio.vercel.app/</loc>
-    <lastmod>2026-09-13</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>1.0</priority>
+    <lastmod>2026-12-14</lastmod>
     <image:image>
       <image:loc>https://sameer-ahmed-g-portfolio.vercel.app/sameer-ahmed-g.jpg</image:loc>
-      <image:title>Sameer Ahmed G</image:title>
-      <image:caption>Sameer Ahmed G - React Native Developer &amp; Full Stack Software Engineer</image:caption>
     </image:image>
     <image:image>
       <image:loc>https://sameer-ahmed-g-portfolio.vercel.app/profile.jpg</image:loc>
-      <image:title>Sameer Ahmed G Portfolio Profile</image:title>
-      <image:caption>Sameer Ahmed G</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://sameer-ahmed-g-portfolio.vercel.app/profile.html</loc>
+    <lastmod>2026-12-14</lastmod>
+    <image:image>
+      <image:loc>https://sameer-ahmed-g-portfolio.vercel.app/sameer-ahmed-g.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://sameer-ahmed-g-portfolio.vercel.app/profile.jpg</image:loc>
     </image:image>
   </url>
 </urlset>

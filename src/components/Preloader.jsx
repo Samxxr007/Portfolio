@@ -37,6 +37,7 @@ export default function Preloader({ onComplete }) {
             if (wheelTotal >= 18) enter();
         };
         const key = e => {
+            if (e.key === "Enter" && e.target instanceof Element && e.target.closest("a[href]")) return;
             if (!["Enter", "ArrowDown", "PageDown", "Escape", " ", "Home", "End", "ArrowUp", "PageUp"].includes(e.key)) return;
             e.preventDefault();
             if (started.current || ["Enter", "ArrowDown", "PageDown", "Escape", " "].includes(e.key)) enter();
@@ -66,11 +67,11 @@ export default function Preloader({ onComplete }) {
 
     return (
         <section className={`entry-screen entry-editorial ${exiting ? "entry-screen--exit" : ""}`} aria-label="Portfolio entrance">
-            <div className="entry-editorial__photograph" aria-hidden="true">
-                <img src="/profile.jpg" alt="" fetchPriority="high" draggable="false" />
+            <div className="entry-editorial__photograph">
+                <img src="/profile.jpg" alt="Portrait of Sameer Ahmed G, software developer" width="1024" height="1024" fetchPriority="high" draggable="false" />
             </div>
             <header className="entry-editorial__masthead">
-                <span className="entry-editorial__brand">S<span>.</span>A<span>.</span>G</span>
+                <a className="entry-editorial__brand" href="/profile.html" title="Professional profile and photographs" aria-label="Sameer Ahmed G — professional profile and photographs" style={{ color: "inherit", textDecoration: "none" }}>S<span>.</span>A<span>.</span>G</a>
                 <span>INDEPENDENT PORTFOLIO <i/> 2026</span>
             </header>
             <div className="entry-editorial__composition">
