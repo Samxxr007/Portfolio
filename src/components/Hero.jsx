@@ -135,7 +135,7 @@ export default function Hero() {
                         </div>
 
                         <div ref={artworkRef} className="orbital-hero__artwork" aria-hidden="true">
-                            <Suspense fallback={<SceneFallback />}>
+                            <Suspense fallback={<SceneFallback progressRef={progressRef} fullscreenRef={fullscreenRef} />}>
                                 <PortfolioCanvas progressRef={progressRef} fullscreenRef={fullscreenRef} />
                             </Suspense>
 

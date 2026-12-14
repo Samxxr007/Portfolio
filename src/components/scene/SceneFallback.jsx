@@ -1,37 +1,55 @@
-const codeRows = [
-    ["signal", 43], ["light", 76], ["muted", 63], ["light", 88], ["muted", 52], ["signal", 37], ["light", 69],
-];
+import { useEffect, useRef, useState } from "react";
+import { useReducedMotion } from "../../hooks/useReducedMotion";
 
-export default function SceneFallback({ className = "" }) {
-    return (
-        <div className={`scene-fallback relative w-full h-full flex items-center justify-center overflow-hidden ${className}`} role="img" aria-label="Laptop showing a software workspace">
-            <div className="scene-fallback__halo" aria-hidden="true" />
-            <div className="scene-fallback__orbit" aria-hidden="true">
-                <span /><span /><span />
-            </div>
-            <div className="scene-fallback__artifact">
-                <div className="scene-fallback__screen">
-                    <div className="scene-fallback__screen-bar">
-                        <span /><span /><span />
-                        <small>WORKSPACE / 001</small>
-                    </div>
-                    <div className="scene-fallback__code" aria-hidden="true">
-                        {codeRows.map(([tone, width], index) => (
-                            <span key={index} className={`scene-fallback__code-line scene-fallback__code-line--${tone}`} style={{ width: `${width}%`, marginLeft: index % 3 === 1 ? "8%" : "0" }} />
-                        ))}
-                    </div>
-                    <div className="scene-fallback__screen-foot"><span>INTERFACE</span><span>LOGIC</span><b>DATA ↗</b></div>
-                </div>
-                <div className="scene-fallback__deck">
-                    <div className="scene-fallback__keys" aria-hidden="true">
-                        {Array.from({ length: 44 }, (_, index) => <span key={index} />)}
-                    </div>
-                    <div className="scene-fallback__trackpad" />
-                    <span className="scene-fallback__signal" />
-                </div>
-
-            </div>
-
+// All images are renders of OrbitalCore itself, not an alternative laptop model.
+// A single small poster loads immediately; the rendered sequence is only fetched
+// when WebGL cannot provide the interactive shot.
+const ROOT = "/workstation/";
+const WIDTH = 640, HEIGHT = 480, COLS = 6;
+const smooth = (x,a,b) => { const t = Math.max(0, Math.min(1,(x-a)/(b-a))); return t*t*(3-2*t); };
+export default function SceneFallback({ className = "", progressRef, fullscreenRef, animate = false }) {
+    const canvasRef = useRef(null);
+    const [ready, setReady] = useState(false);
+    const reduced = useReducedMotion();
+    useEffect(() => {
+        if (!animate || reduced) return;
+        const canvas = canvasRef.current;
+        const context = canvas?.getContext("2d");
+        if (!context) return;
+        let alive = true, animation, visible = true, started = 0, previous = "", first = true;
+        const images = [new Image(), new Image()];
+        const draw = (time) => {
+            if (!alive) return;
+            if (!started) started = time;
+            if (visible && !document.hidden) {
+                const p = Math.max(0, Math.min(1, progressRef?.current ?? 0));
+                const opening = smooth(p,.035,.38);
+                let set = 0, frame = 0;
+                if (p > .10) { set = 1; frame = Math.min(11,Math.round(p/.38*11)); }
+                else {
+                    const yaw = ((time-started)*.00030) * (1-opening);
+                    frame = Math.floor((((yaw/(Math.PI*2))*24)%24+24)%24);
+                    if (p > .05) frame = Math.round(frame*(1-smooth(p,.05,.1))) % 24;
+                }
+                const key = `${set}:${frame}`;
+                if (previous !== key) {
+                    context.clearRect(0,0,WIDTH,HEIGHT);
+                    context.drawImage(images[set],(frame%COLS)*WIDTH,Math.floor(frame/COLS)*HEIGHT,WIDTH,HEIGHT,0,0,WIDTH,HEIGHT);
+                    previous = key;
+                    if (first) { first = false; setReady(true); }
+                }
+            }
+            animation = requestAnimationFrame(draw);
+        };
+        const observer = new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;});
+        observer.observe(canvas);
+        Promise.all(images.map((image,i)=>{ image.src = ROOT + (i ? "opening.webp" : "rotation.webp"); return image.decode(); })).then(()=>{if(alive)animation=requestAnimationFrame(draw);}).catch(()=>{});
+        return ()=>{alive=false;observer.disconnect();cancelAnimationFrame(animation);};
+    }, [animate, reduced, progressRef, fullscreenRef]);
+    return <div className={`workstation-fallback ${className}`} role="img" aria-label="Silver laptop workstation">
+        <div className="workstation-fallback__frame">
+            <img src={`${ROOT}poster.webp`} width={WIDTH} height={HEIGHT} alt="" aria-hidden="true" fetchPriority="high" decoding="async" style={{visibility:ready?"hidden":"visible"}}/>
+            {animate && !reduced && <canvas ref={canvasRef} width={WIDTH} height={HEIGHT} aria-hidden="true" style={{visibility:ready?"visible":"hidden"}}/>}
         </div>
-    );
+    </div>;
 }

@@ -503,3 +503,15 @@ header .mobile-nav-panel a:hover { color:#b73920 !important; }
 /* Keep chapter content readable without holding it invisible before reveal. */
 @keyframes story-opacity-reveal { from { opacity:.78; } to { opacity:1; } }
 .portfolio-story .story-reveal-pending { opacity:1 !important; }
+
+/* The fallback is a rendered sequence of the actual workstation, with the same
+   screen, hinge and keyboard in every browsing environment. */
+.workstation-fallback { position:absolute; inset:0; display:grid; place-items:center; overflow:hidden; pointer-events:none; }
+.workstation-fallback__frame { position:relative; flex:none; aspect-ratio:4/3; width:min(100%,680px); transform-origin:50% 43%; }
+.workstation-fallback__frame img,.workstation-fallback__frame canvas { display:block; position:absolute; inset:0; width:100%; height:100%; object-fit:contain; }
+@media (min-height:560px) and (prefers-reduced-motion:no-preference) {
+ #home .workstation-fallback__frame { width:min(112svh,90vw); transform:translateX(calc(23.5vw * (1 - clamp(0,(var(--workstation-progress) - .05)*4,1)))) scale(calc(1 + clamp(0,(var(--workstation-progress) - .32)*8,2.7))); }
+}
+@media (max-aspect-ratio:1/1) and (min-height:560px) and (prefers-reduced-motion:no-preference) {
+ #home .workstation-fallback__frame { width:132vw; transform:translateY(calc(25svh * (1 - clamp(0,(var(--workstation-progress) - .05)*4,1)))) scale(calc(1 + clamp(0,(var(--workstation-progress) - .32)*7,2.4))); }
+}

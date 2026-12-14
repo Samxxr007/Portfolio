@@ -79,9 +79,10 @@ function makeMark() {
     });
 }
 
-export default function OrbitalCore({ reducedMotion = false, progressRef, fullscreenRef }) {
+export default function OrbitalCore({ reducedMotion = false, progressRef, fullscreenRef, onReady }) {
     const root=useRef(null), display=useRef(null);
-    const turn=useRef(-.42), yaw=useRef(-.42);
+    const ready=useRef(false);
+    const turn=useRef(-.42), yaw=useRef(-.42), entryYaw=useRef(null);
     const lens=useRef({ center:new THREE.Vector3(), normal:new THREE.Vector3(), rotation:new THREE.Quaternion(), position:new THREE.Vector3(), target:new THREE.Vector3() });
     const assets=useMemo(()=>{
         const textures={deck:makeDeck(),display:makeDisplay(),mark:makeMark()};
@@ -101,14 +102,19 @@ export default function OrbitalCore({ reducedMotion = false, progressRef, fullsc
     const {mat,geo}=assets;
     useFrame((state,delta)=>{
         if(!root.current)return;
+        if(!ready.current){ready.current=true;requestAnimationFrame(()=>onReady?.());}
         const p=reducedMotion?0:progressRef?.current??0, dt=Math.min(delta,.05);
         const full=!!fullscreenRef?.current&&!reducedMotion;
         const opening=smooth(p,.035,.38);
         const center=full?smooth(p,.05,.30):0;
         const dive=full?smooth(p,.32,.68):0;
         const aspect=state.size.width/Math.max(1,state.size.height), compact=aspect<1;
-        if(!reducedMotion)turn.current=(turn.current+dt*.30)%(Math.PI*2);
-        const targetYaw=reducedMotion?-.26:turn.current*(1-opening);
+        if(!reducedMotion && p <= .035){
+            if(entryYaw.current !== null){turn.current=yaw.current;entryYaw.current=null;}
+            turn.current=(turn.current+dt*.30)%(Math.PI*2);
+        }
+        if(p > .035 && entryYaw.current === null) entryYaw.current=Math.atan2(Math.sin(yaw.current),Math.cos(yaw.current));
+        const targetYaw=reducedMotion?-.42:(entryYaw.current === null ? turn.current : entryYaw.current*(1-opening));
         yaw.current+=Math.atan2(Math.sin(targetYaw-yaw.current),Math.cos(targetYaw-yaw.current))*(1-Math.exp(-dt*9));
         root.current.rotation.set(.025*(1-center),yaw.current,-.025*(1-center));
         root.current.position.y=0;
