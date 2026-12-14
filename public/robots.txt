@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://sameer-ahmed-g-portfolio.vercel.app/sitemap.xml
+Sitemap: https://portfolio-sigma-eight-zpz6mit2dg.vercel.app/sitemap.xml
